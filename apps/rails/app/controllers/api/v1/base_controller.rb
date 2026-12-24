@@ -49,7 +49,7 @@ class Api::V1::BaseController < ActionController::API
     @current_token = ApiToken.includes(:user).authenticate(secret) if secret
     return problem(401, "unauthenticated", headers: { "WWW-Authenticate" => "Bearer" }) unless @current_token
     Current.user = current_user
-    Current.source = "api"
+    Current.source = request.env.fetch(McpTools::SOURCE, "api")
   end
 
   def require_write_access

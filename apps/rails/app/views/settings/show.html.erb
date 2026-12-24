@@ -13,7 +13,7 @@
 <%= render "settings/identities" if Oidc.configured? %>
 <%= render "settings/credentials", heading: "API tokens", name_label: "Token name", create: "Create token",
       records: current_user.api_tokens, record: @token || ApiToken.new, path: api_tokens_path,
-      about: "Tokens let other programs use your to-dos through the API." %>
+      about: "Tokens let other programs use your to-dos through the API, and your own AI agents through MCP. Give an agent #{Rails.configuration.x.app_url}/mcp as the server address, and the token." %>
 <%= render "settings/credentials", heading: "App passwords", name_label: "App name", create: "Create app password",
       records: current_user.app_passwords, record: @app_password || AppPassword.new, path: app_passwords_path,
       about: "App passwords let calendar and to-do apps sync with CalDAV. Use #{Rails.configuration.x.app_url}/dav/ as the server address, and your email address as the user name." %>

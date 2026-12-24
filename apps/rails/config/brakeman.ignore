@@ -13,6 +13,20 @@
       "file": "lib/test_mode.rb",
       "message": "Possible SQL injection",
       "note": "Only loaded in test mode, and the table names come from the database and are quoted."
+    },
+    {
+      "warning_type": "Redirect",
+      "fingerprint": "94193fcf013308e68a8e21831274c13dea8644900d25bb1003fc907950589ba8",
+      "file": "app/controllers/oidc_sessions_controller.rb",
+      "message": "Possible unprotected redirect",
+      "note": "Goes to the provider named in the configuration, not in the request."
+    },
+    {
+      "warning_type": "SQL Injection",
+      "fingerprint": "b8c204f3720838c215f741e544d61f0d05158ddf9103de52dbc185e4be8073fa",
+      "file": "app/models/search.rb",
+      "message": "Possible SQL injection",
+      "note": "words_sql is only given a placeholder; the query is bound."
     }
   ]
 }

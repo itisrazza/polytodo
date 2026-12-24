@@ -56,6 +56,7 @@ module Polytodo
     config.active_storage.service = ENV["S3_BUCKET"].present? ? :s3 : :local
     config.active_storage.draw_routes = false
     config.active_storage.track_variants = false
+    config.active_storage.variant_processor = :disabled
     config.active_storage.analyzers = []
     config.active_storage.previewers = []
 

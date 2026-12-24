@@ -62,6 +62,8 @@ Rails.application.routes.draw do
     match "*path", action: :missing, via: :all
   end
 
+  match "mcp", to: "mcp#handle", via: :all, format: false
+
   namespace :api do
     namespace :v1 do
       resources :users, only: :create

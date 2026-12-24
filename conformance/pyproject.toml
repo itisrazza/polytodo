@@ -13,6 +13,7 @@ dependencies = [
   "pytest",
   "pytest-xdist",
   "pyyaml",
+  "mcp>=2.4.1",
 ]
 
 [tool.uv]
