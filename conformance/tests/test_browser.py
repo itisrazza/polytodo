@@ -169,6 +169,14 @@ def test_creating_an_app_password(signed_in, base_url, user):
     assert password not in page.content()
 
 
+def test_recommendations(signed_in, user):
+    user.todo(user.list("Home"), "Pay rent", priority="high")
+    signed_in.reload()
+    expect(signed_in.get_by_role("heading", name="Today", exact=True)).to_be_visible()
+    signed_in.get_by_role("link", name="Pay rent", exact=True).click()
+    expect(signed_in.get_by_label("Title")).to_have_value("Pay rent")
+
+
 def test_repeating_todo(signed_in, user):
     page = signed_in
     todo = user.todo(user.list("Home"), "Water plants", due={"date": "2050-01-01"})

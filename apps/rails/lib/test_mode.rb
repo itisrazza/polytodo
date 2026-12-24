@@ -57,6 +57,9 @@ module TestMode
         now = JSON.parse(env["rack.input"].read).fetch("now")
         TestMode.clock
         TestMode.clock = now && Time.iso8601(now)
+      in [ "POST", %r{\A/__test__/jobs/(recommendations|reminders|sweep)\z} ]
+        TestMode.apply_clock
+        Rails.application.executor.wrap { "#{path.split("/").last.camelize}Job".constantize.perform_now }
       else
         TestMode.apply_clock
         return @app.call(env)

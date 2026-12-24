@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_25_000003) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_25_000004) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -57,6 +57,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_000003) do
     t.string "etag"
     t.text "body"
     t.datetime "created_at", precision: 3, null: false
+    t.index ["created_at"], name: "index_idempotency_keys_on_created_at"
     t.index ["user_id", "key"], name: "index_idempotency_keys_on_user_id_and_key", unique: true
   end
 
@@ -68,6 +69,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_000003) do
     t.datetime "accepted_at", precision: 3
     t.datetime "created_at", precision: 3, null: false
     t.datetime "updated_at", precision: 3, null: false
+    t.index ["created_at"], name: "index_invitations_on_created_at"
     t.index ["digest"], name: "index_invitations_on_digest", unique: true
     t.index ["list_id"], name: "index_invitations_on_list_id"
   end
@@ -81,6 +83,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_000003) do
     t.datetime "updated_at", precision: 3, null: false
     t.bigint "change_seq", default: 0, null: false
     t.bigint "purged_through", default: 0, null: false
+    t.index ["deleted_at"], name: "index_lists_on_deleted_at", where: "(deleted_at IS NOT NULL)"
   end
 
   create_table "memberships", id: :uuid, default: nil, force: :cascade do |t|
@@ -93,16 +96,36 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_000003) do
     t.index ["user_id"], name: "index_memberships_on_user_id"
   end
 
+  create_table "recommendations", id: :uuid, default: nil, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.date "date", null: false
+    t.jsonb "items", null: false
+    t.datetime "created_at", precision: 3, null: false
+    t.index ["created_at"], name: "index_recommendations_on_created_at"
+    t.index ["user_id", "date"], name: "index_recommendations_on_user_id_and_date", unique: true
+  end
+
+  create_table "reminders", id: :uuid, default: nil, force: :cascade do |t|
+    t.uuid "todo_id", null: false
+    t.uuid "user_id", null: false
+    t.string "due", null: false
+    t.datetime "created_at", precision: 3, null: false
+    t.index ["todo_id", "user_id", "due"], name: "index_reminders_on_todo_id_and_user_id_and_due", unique: true
+    t.index ["user_id"], name: "index_reminders_on_user_id"
+  end
+
   create_table "sessions", id: :uuid, default: nil, force: :cascade do |t|
     t.uuid "user_id", null: false
     t.datetime "created_at", precision: 3, null: false
     t.datetime "updated_at", precision: 3, null: false
+    t.index ["created_at"], name: "index_sessions_on_created_at"
     t.index ["user_id"], name: "index_sessions_on_user_id"
   end
 
   create_table "sign_in_attempts", id: :uuid, default: nil, force: :cascade do |t|
     t.string "email_digest", null: false
     t.datetime "created_at", precision: 3, null: false
+    t.index ["created_at"], name: "index_sign_in_attempts_on_created_at"
     t.index ["email_digest", "created_at"], name: "index_sign_in_attempts_on_email_digest_and_created_at"
   end
 
@@ -279,6 +302,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_000003) do
     t.string "resource_name", null: false
     t.text "ical"
     t.index ["assignee_id"], name: "index_todos_on_assignee_id"
+    t.index ["deleted_at"], name: "index_todos_on_deleted_at", where: "(deleted_at IS NOT NULL)"
+    t.index ["due_at"], name: "index_todos_on_due_at_for_reminders", where: "((deleted_at IS NULL) AND (assignee_id IS NOT NULL) AND ((status)::text = ANY ((ARRAY['open'::character varying, 'in_progress'::character varying])::text[])))"
     t.index ["list_id", "change_seq"], name: "index_todos_on_list_id_and_change_seq"
     t.index ["list_id", "created_at", "id"], name: "index_todos_on_list_id_and_created_at_and_id"
     t.index ["list_id", "resource_name"], name: "index_todos_on_list_id_and_resource_name", unique: true, where: "(deleted_at IS NULL)"
@@ -304,6 +329,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_000003) do
   add_foreign_key "invitations", "lists", on_delete: :cascade
   add_foreign_key "memberships", "lists", on_delete: :cascade
   add_foreign_key "memberships", "users", on_delete: :cascade
+  add_foreign_key "recommendations", "users", on_delete: :cascade
+  add_foreign_key "reminders", "todos", on_delete: :cascade
+  add_foreign_key "reminders", "users", on_delete: :cascade
   add_foreign_key "sessions", "users", on_delete: :cascade
   add_foreign_key "solid_queue_batch_executions", "solid_queue_batches", column: "batch_id", on_delete: :cascade
   add_foreign_key "solid_queue_batch_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade

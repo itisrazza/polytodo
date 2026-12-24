@@ -46,6 +46,13 @@ class Due
   # that the order doesn't depend on who is looking.
   def sort_at = date ? (date + 1).in_time_zone("UTC") : instant
 
+  # The date this falls on, and the moment it passes, for someone in the user's zone.
+  def date_for(user) = date || instant.in_time_zone(user.time_zone).to_date
+  def deadline_for(user) = date ? (date + 1).in_time_zone(user.time_zone) : instant
+
+  # Identifies the value.
+  def key = [ to_s, time_zone ].compact.join(" ")
+
   def overdue?(user) = date ? date < user.today : instant < Time.current
 
   def as_json(*)

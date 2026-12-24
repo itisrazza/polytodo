@@ -1,4 +1,5 @@
 <% content_for :title, "Lists" %>
+<%= render "today", items: @today if @today.present? %>
 <h1>Lists</h1>
 <%= render "shared/errors", record: @list %>
 <%= form_with model: @list, class: "inline" do |form| %>

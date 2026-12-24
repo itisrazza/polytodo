@@ -1,0 +1,13 @@
+<section aria-labelledby="today">
+  <h2 id="today">Today</h2>
+  <ul class="cards">
+    <% items.each do |item| %>
+      <li>
+        <span class="grow">
+          <%= link_to item.todo.title, edit_todo_path(item.todo) %>
+          <% item.reasons.each do |reason| %><span class="tag <%= "overdue" if reason == "overdue" %>"><%= recommendation_reason(reason, item.todo) %></span><% end %>
+        </span>
+      </li>
+    <% end %>
+  </ul>
+</section>

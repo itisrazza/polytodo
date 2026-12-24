@@ -6,6 +6,7 @@ class ListsController < ApplicationController
   def index
     @lists = current_user.lists.live.order(:created_at, :id)
     @list = List.new
+    @today = Recommendation.today(current_user).current_items
   end
 
   def show

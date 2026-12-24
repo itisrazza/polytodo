@@ -50,6 +50,7 @@ Rails.application.routes.draw do
   namespace :api do
     namespace :v1 do
       resources :users, only: :create
+      get "recommendations/today", to: "recommendations#today"
       resource :me, only: %i[show update], controller: "users"
       resources :app_passwords, only: %i[index create destroy], path: "me/app-passwords"
       resources :sessions, only: :create

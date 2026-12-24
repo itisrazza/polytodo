@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   title: Polytodo
   version: "1"
-  description: Tiers 1 to 3 of the JSON API. See api.md for the conventions behind it.
+  description: Tiers 1 to 4 of the JSON API. See api.md for the conventions behind it.
 servers:
   - url: /api/v1
 security:
@@ -33,6 +33,35 @@ paths:
         "401": { $ref: "#/components/responses/Problem" }
         "403": { $ref: "#/components/responses/Problem" }
         "422": { $ref: "#/components/responses/Problem" }
+  /recommendations/today:
+    get:
+      summary: What to do today, best first
+      responses:
+        "200":
+          description: Up to five todos
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [date, items]
+                properties:
+                  date: { type: string, format: date }
+                  items:
+                    type: array
+                    maxItems: 5
+                    items:
+                      type: object
+                      additionalProperties: false
+                      required: [todo, score, reasons]
+                      properties:
+                        todo: { $ref: "#/components/schemas/Todo" }
+                        score: { type: integer, minimum: 1 }
+                        reasons:
+                          type: array
+                          minItems: 1
+                          items: { enum: [overdue, due_today, due_soon, priority, age, in_progress] }
+        "401": { $ref: "#/components/responses/Problem" }
   /me/app-passwords:
     get:
       summary: Passwords for CalDAV clients

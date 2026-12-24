@@ -1,12 +1,22 @@
 module ApplicationHelper
-  def due_label(due)
+  def due_label(due, user = current_user)
     return due.date.strftime("%-d %b %Y") if due.date
 
     label = due.local.strftime("%-d %b %Y, %H:%M")
-    due.time_zone == current_user.time_zone ? label : "#{label} (#{due.time_zone})"
+    due.time_zone == user.time_zone ? label : "#{label} (#{due.time_zone})"
   end
 
   def options_for_enum(values) = values.keys.map { |value| [ value.humanize, value ] }
+
+  def recommendation_reason(reason, todo)
+    case reason
+    when "due_soon" then "Due #{due_label(todo.due)}"
+    when "priority" then "#{todo.priority.humanize} priority"
+    when "age" then "Waiting a while"
+    else reason.humanize
+    end
+  end
+
   RECURRENCES = { "FREQ=DAILY" => "Every day", "FREQ=WEEKLY" => "Every week", "FREQ=MONTHLY" => "Every month",
                   "FREQ=YEARLY" => "Every year" }.freeze
 
