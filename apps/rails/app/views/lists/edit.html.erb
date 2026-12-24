@@ -1,0 +1,16 @@
+<% content_for :title, "Edit list" %>
+<h1>Edit list</h1>
+<%= render "shared/errors", record: @list %>
+<%= render "shared/conflict", path: edit_list_path(@list) if @current %>
+<%= form_with model: @list do |form| %>
+  <%= form.hidden_field :version %>
+  <%= form.label :name %>
+  <%= form.text_field :name, required: true, maxlength: 200 %>
+  <%= form.label :colour %>
+  <%= form.color_field :colour %>
+  <%= form.button "Save" %>
+<% end %>
+<% if @list.allows?(current_user, :manage) %>
+  <hr>
+  <%= button_to "Delete list", list_path(@list), method: :delete, class: "danger" %>
+<% end %>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title><%= [ content_for(:title), "Polytodo" ].compact.join(" · ") %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+
+  <body>
+    <header>
+      <%= link_to "Polytodo", root_path, class: "brand" %>
+      <% if current_user %>
+        <nav aria-label="Main">
+          <%= link_to "Lists", root_path %>
+          <%= link_to "Search", search_path %>
+          <%= link_to "Trash", trash_path %>
+          <%= link_to "Settings", settings_path %>
+          <%= button_to "Sign out", sign_out_path, method: :delete, class: "quiet" %>
+        </nav>
+      <% end %>
+    </header>
+
+    <main>
+      <% if notice %>
+        <div class="flash" role="status">
+          <%= notice %>
+          <%= button_to "Undo", flash[:undo], class: "quiet" if flash[:undo] %>
+        </div>
+      <% end %>
+      <% if alert %><div class="flash error" role="alert"><%= alert %></div><% end %>
+      <%= yield %>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,17 @@
+<h2>Passkeys</h2>
+<p>Sign in with your device's fingerprint, face or PIN instead of a password.</p>
+<noscript><p>Adding a passkey needs JavaScript.</p></noscript>
+<form class="inline" hidden data-controller="passkey" data-action="passkey#add" data-passkey-options-url-value="<%= options_passkeys_path %>" data-passkey-url-value="<%= passkeys_path %>">
+  <%= label_tag "passkey_name", "Passkey name" %>
+  <%= text_field_tag "passkey_name", nil, required: true, maxlength: 200, data: { passkey_target: "name" } %>
+  <button>Add passkey</button>
+  <p class="flash error" role="alert" hidden data-passkey-target="error"></p>
+</form>
+<ul class="cards">
+  <% current_user.passkeys.order(:created_at, :id).each do |passkey| %>
+    <li>
+      <span class="grow"><%= passkey.name %></span>
+      <%= button_to "Remove", passkey_path(passkey), method: :delete, class: "quiet", "aria-label": "Remove #{passkey.name}" %>
+    </li>
+  <% end %>
+</ul>

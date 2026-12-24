@@ -1,0 +1,47 @@
+<% content_for :title, @list.name %>
+<% turbo_refreshes_with method: :morph, scroll: :preserve %>
+<%= tag.div hidden: true, data: { controller: "live", live_url_value: list_events_path(@list, after: @list.change_seq) } %>
+<div class="heading">
+  <h1><%= render "shared/dot", colour: @list.colour %> <%= @list.name %></h1>
+  <nav aria-label="List">
+    <%= link_to "Members", list_members_path(@list) %>
+    <%= link_to "Activity", list_activity_index_path(@list) %>
+    <%= link_to "Edit list", edit_list_path(@list) if @list.allows?(current_user, :edit) %>
+  </nav>
+</div>
+
+<% if @list.allows?(current_user, :edit) %>
+<%= form_with model: [ @list, @todo ], class: "inline", id: "new_todo", data: { turbo_permanent: true } do |form| %>
+  <%= form.label :title, "New to-do", class: "hidden" %>
+  <%= form.text_field :title, required: true, maxlength: 500, placeholder: "New to-do" %>
+  <%= form.button "Add to-do" %>
+<% end %>
+<% if Ai.available_to?(current_user) %>
+<%= form_with url: list_draft_path(@list), scope: :draft, class: "inline", id: "new_draft", data: { turbo: false, turbo_permanent: true } do |form| %>
+  <%= form.label :text, "Describe a to-do", class: "hidden" %>
+  <%= form.text_field :text, required: true, maxlength: Draft::LONGEST, placeholder: "Or describe one: ask Sam for the invoice by Friday" %>
+  <%= form.button "Draft", class: "quiet" %>
+<% end %>
+<% end %>
+<% end %>
+
+<%= form_with url: list_path(@list), method: :get, class: "inline filters" do |form| %>
+  <%= form.label :status %>
+  <%= form.select :status, options_for_select(options_for_enum(Todo.statuses), @query[:status]), include_blank: "Any" %>
+  <%= form.label :priority %>
+  <%= form.select :priority, options_for_select(options_for_enum(Todo.priorities), @query[:priority]), include_blank: "Any" %>
+  <%= form.label :assignee_id, "Assignee" %>
+  <%= form.select :assignee_id, options_for_select([ [ "Nobody", "none" ] ] + assignee_options(@list), @query[:assignee_id]), include_blank: "Anyone" %>
+  <%= form.label :sort %>
+  <%= form.select :sort, options_for_select([ [ "Oldest first", "created_at" ], [ "Newest first", "-created_at" ], [ "Due date", "due" ], [ "Priority", "-priority" ] ], @query[:sort]) %>
+  <%= form.button "Apply", name: nil, class: "quiet" %>
+<% end %>
+
+<% if @todos.any? %>
+  <ul class="cards" aria-label="To-dos">
+    <%= render partial: "todos/todo", collection: @todos, locals: { editable: @list.allows?(current_user, :edit) } %>
+  </ul>
+<% else %>
+  <p class="empty"><%= @query.except(:sort).empty? ? "Nothing to do yet." : "No to-dos match." %></p>
+<% end %>
+<%= link_to "Next page", list_path(@list, **@query.to_h.symbolize_keys, cursor: @next_cursor) if @next_cursor %>

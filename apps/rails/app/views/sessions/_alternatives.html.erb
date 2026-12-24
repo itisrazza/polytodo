@@ -1,0 +1,7 @@
+<div hidden data-controller="passkey" data-passkey-options-url-value="<%= options_passkey_session_path %>" data-passkey-url-value="<%= passkey_session_path %>">
+  <button type="button" data-action="passkey#signIn">Sign in with a passkey</button>
+  <p class="flash error" role="alert" hidden data-passkey-target="error"></p>
+</div>
+<% if Oidc.configured? %>
+  <p><%= link_to "Continue with #{Oidc.name}", oidc_path, data: { turbo: false } %></p>
+<% end %>

@@ -1,0 +1,28 @@
+<% content_for :title, "Settings" %>
+<h1>Settings</h1>
+<%= render "shared/errors", record: @user %>
+<%= form_with model: @user, url: settings_path, method: :patch do |form| %>
+  <%= form.label :name %>
+  <%= form.text_field :name, required: true, maxlength: 200 %>
+  <%= form.label :time_zone %>
+  <%= form.select :time_zone, time_zones | [ @user.time_zone_in_database ] %>
+  <% if Ai.configured? %>
+    <p>
+      <%= form.check_box :ai_enabled, "aria-describedby": "ai_about" %>
+      <%= form.label :ai_enabled, "Use AI features" %>
+    </p>
+    <p id="ai_about">They can draft to-dos from a description, and brief you on your day. For that, what you
+      describe, the names of the people in that list, and the titles, dates and priorities of your
+      recommended to-dos are sent to an AI provider.</p>
+  <% end %>
+  <%= form.button "Save" %>
+<% end %>
+
+<%= render "settings/passkeys" %>
+<%= render "settings/identities" if Oidc.configured? %>
+<%= render "settings/credentials", heading: "API tokens", name_label: "Token name", create: "Create token",
+      records: current_user.api_tokens, record: @token || ApiToken.new, path: api_tokens_path,
+      about: "Tokens let other programs use your to-dos through the API, and your own AI agents through MCP. Give an agent #{Rails.configuration.x.app_url}/mcp as the server address, and the token." %>
+<%= render "settings/credentials", heading: "App passwords", name_label: "App name", create: "Create app password",
+      records: current_user.app_passwords, record: @app_password || AppPassword.new, path: app_passwords_path,
+      about: "App passwords let calendar and to-do apps sync with CalDAV. Use #{Rails.configuration.x.app_url}/dav/ as the server address, and your email address as the user name." %>

@@ -1,0 +1,32 @@
+{
+  "ignored_warnings": [
+    {
+      "warning_type": "SQL Injection",
+      "fingerprint": "3cb83b97a33d7e7163b9427ffc6a2f960cd254928758266461571de978fae60e",
+      "file": "app/models/keyset.rb",
+      "message": "Possible SQL injection",
+      "note": "The SQL fragments are constants in the code; values from requests are bound."
+    },
+    {
+      "warning_type": "SQL Injection",
+      "fingerprint": "042954a46c9a8be006c6bc416c16ebcb71896bf4b2831a0b621215166aa4e2c7",
+      "file": "lib/test_mode.rb",
+      "message": "Possible SQL injection",
+      "note": "Only loaded in test mode, and the table names come from the database and are quoted."
+    },
+    {
+      "warning_type": "Redirect",
+      "fingerprint": "94193fcf013308e68a8e21831274c13dea8644900d25bb1003fc907950589ba8",
+      "file": "app/controllers/oidc_sessions_controller.rb",
+      "message": "Possible unprotected redirect",
+      "note": "Goes to the provider named in the configuration, not in the request."
+    },
+    {
+      "warning_type": "SQL Injection",
+      "fingerprint": "b8c204f3720838c215f741e544d61f0d05158ddf9103de52dbc185e4be8073fa",
+      "file": "app/models/search.rb",
+      "message": "Possible SQL injection",
+      "note": "words_sql is only given a placeholder; the query is bound."
+    }
+  ]
+}

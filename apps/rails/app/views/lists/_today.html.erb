@@ -1,0 +1,20 @@
+<section aria-labelledby="today">
+  <h2 id="today">Today</h2>
+  <ul class="cards">
+    <% items.each do |item| %>
+      <li>
+        <span class="grow">
+          <%= link_to item.todo.title, edit_todo_path(item.todo) %>
+          <% item.reasons.each do |reason| %><span class="tag <%= "overdue" if reason == "overdue" %>"><%= recommendation_reason(reason, item.todo) %></span><% end %>
+        </span>
+      </li>
+    <% end %>
+  </ul>
+  <% if Ai.available_to?(current_user) %>
+    <div data-controller="briefing" data-briefing-url-value="<%= briefing_path %>">
+      <button type="button" class="quiet" hidden data-briefing-target="ask" data-action="briefing#start">Brief me</button>
+      <p role="alert" data-briefing-target="problem"></p>
+      <ul aria-label="Briefing" aria-live="polite" data-briefing-target="lines"></ul>
+    </div>
+  <% end %>
+</section>

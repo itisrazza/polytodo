@@ -1,0 +1,18 @@
+# One worker runs each of these at each time, however many workers there are. They aren't
+# scheduled for conformance tests, which run them through /__test__/jobs.
+recurring: &recurring
+  recommendations:
+    class: RecommendationsJob
+    schedule: every 15 minutes
+  reminders:
+    class: RemindersJob
+    schedule: every 10 minutes
+  sweep:
+    class: SweepJob
+    schedule: every day at 3:20am UTC
+  clear_finished_jobs:
+    command: "SolidQueue::Job.clear_finished_in_batches"
+    schedule: every hour at minute 12
+
+development: *recurring
+production: *recurring

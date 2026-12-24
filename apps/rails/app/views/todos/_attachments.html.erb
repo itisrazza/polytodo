@@ -1,0 +1,19 @@
+<section aria-labelledby="attachments">
+  <h2 id="attachments">Attachments</h2>
+  <ul class="cards">
+    <% todo.attachments.with_attached_file.order(:created_at, :id).each do |attachment| %>
+      <li>
+        <span class="grow"><%= link_to attachment.name, attachment_path(attachment), data: { turbo: false } %>
+          <small><%= number_to_human_size(attachment.byte_size) %></small></span>
+        <%= button_to "Delete", attachment_path(attachment), method: :delete, class: "quiet", "aria-label": "Delete #{attachment.name}" if editable %>
+      </li>
+    <% end %>
+  </ul>
+  <% if editable %>
+    <%= form_with url: todo_attachments_path(todo), multipart: true, class: "inline" do |form| %>
+      <%= form.label :file %>
+      <%= form.file_field :file, required: true %>
+      <%= form.button "Attach" %>
+    <% end %>
+  <% end %>
+</section>

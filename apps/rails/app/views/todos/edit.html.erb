@@ -1,0 +1,11 @@
+<% content_for :title, "Edit to-do" %>
+<h1>Edit to-do</h1>
+<%= render "shared/errors", record: @todo %>
+<%= render "shared/conflict", path: edit_todo_path(@todo) if @current %>
+<%= form_with model: @todo do |form| %>
+  <%= form.hidden_field :version %>
+  <%= render "todos/fields", form: form, todo: @todo %>
+  <%= form.button "Save" %>
+<% end %>
+<%= render "attachments", todo: @todo, editable: true %>
+<p><%= link_to "Back to #{@todo.list.name}", @todo.list %></p>

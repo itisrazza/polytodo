@@ -7,6 +7,7 @@ Status: **draft**. Expect changes until the first implementation passes conforma
 | [domain.md](domain.md) | Lists, todos, roles, recurrence, soft deletion |
 | [identity.md](identity.md) | Sign-in, sessions, tokens, app passwords |
 | [api.md](api.md) | JSON API conventions, resources, live updates |
+| [ui.md](ui.md) | What browser tests rely on in the HTML UI |
 | [caldav.md](caldav.md) | Todos as `VTODO`s, sync |
 | [persistence.md](persistence.md) | Access patterns and guarantees for any database |
 | [mcp.md](mcp.md) | MCP server for users' own agents |
@@ -19,7 +20,9 @@ strong default; explain departures in the app's `NOTES.md`.
 
 ## Tiers
 
-Tiers let an implementation be useful before it is complete.
+Tiers let an implementation be useful before it is complete. Fields and endpoints from
+tiers an app doesn't have are left out, not stubbed. Telemetry can come at any point but
+is needed before benchmarking.
 
 | Tier | Contents |
 |---|---|

@@ -1,0 +1,18 @@
+<% content_for :title, "Create an account" %>
+<div class="narrow">
+  <h1>Create an account</h1>
+  <%= render "shared/errors", record: @user %>
+  <%= form_with model: @user, url: sign_up_path, method: :post do |form| %>
+    <%= form.label :name %>
+    <%= form.text_field :name, required: true, maxlength: 200, autocomplete: "name", autofocus: true %>
+    <%= form.label :email %>
+    <%= form.email_field :email, required: true, autocomplete: "username" %>
+    <%= form.label :password %>
+    <%= form.password_field :password, required: true, minlength: 12, autocomplete: "new-password", "aria-describedby": "password-hint" %>
+    <small id="password-hint">At least 12 characters</small>
+    <%= form.label :time_zone %>
+    <%= form.select :time_zone, time_zones, {}, data: { controller: "time-zone" } %>
+    <%= form.button "Create account" %>
+  <% end %>
+  <p>Already have an account? <%= link_to "Sign in", sign_in_path %></p>
+</div>

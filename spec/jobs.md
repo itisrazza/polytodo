@@ -8,7 +8,8 @@ the same as running once.
 Up to 5 todos per user per day, generated at 05:00 in the user's zone and available from
 `/recommendations/today` and the home page. If they don't exist yet when asked for, they
 are generated then. A day's list doesn't change once generated, but items that are since
-completed, deleted or no longer accessible are left out.
+completed, cancelled, deleted or no longer accessible are left out. An empty list isn't
+kept, so that someone who has just signed up isn't stuck with it.
 
 Candidates are live `open` or `in_progress` todos in lists the user belongs to that are
 assigned to them, or unassigned in a list they own.
@@ -26,7 +27,7 @@ The score is the sum of:
 Days are differences between calendar dates in the user's zone. A due date-time is
 converted to that zone first. Todos scoring 0 are left out.
 
-Ties are broken by earliest due date (none last), then oldest `created_at`, then `title`
+Ties are broken by earliest `due`, compared as when [sorting](domain.md) (none last), then oldest `created_at`, then `title`
 in code point order, then `id`.
 
 Each result includes its `score` and `reasons`: any of `overdue`, `due_today`,
