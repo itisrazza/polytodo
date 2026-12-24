@@ -57,3 +57,9 @@ form.filters { font-size: .9rem; }
 .flash ul { margin: 0; padding-left: 1.2rem; }
 .flash input { flex: 1 1 100%; font-family: ui-monospace, monospace; }
 .hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.heading nav { display: flex; gap: 1rem; flex-wrap: wrap; }
+form.compact { margin: 0; }
+form.compact select, form.compact button { padding: .3rem .6rem; }
+dl { display: grid; grid-template-columns: max-content 1fr; gap: .3rem 1.5rem; }
+dt { font-weight: 600; }
+dd { margin: 0; }

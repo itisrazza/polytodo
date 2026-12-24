@@ -1,0 +1,9 @@
+<% content_for :title, "Invitation" %>
+<% if current_user.email == @invitation.email %>
+  <h1>Join “<%= @invitation.list.name %>”?</h1>
+  <p>You've been invited as <%= @invitation.role == "editor" ? "an editor, who can change to-dos" : "a viewer, who can see to-dos but not change them" %>.</p>
+  <%= button_to "Accept invitation", invitation_path(params[:token]) %>
+<% else %>
+  <h1>This invitation is for someone else</h1>
+  <p role="alert">It was sent to a different email address than the one you're signed in with. Sign out, then open the link again.</p>
+<% end %>

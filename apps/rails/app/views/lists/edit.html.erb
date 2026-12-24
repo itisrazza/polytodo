@@ -10,5 +10,7 @@
   <%= form.color_field :colour %>
   <%= form.button "Save" %>
 <% end %>
-<hr>
-<%= button_to "Delete list", list_path(@list), method: :delete, class: "danger" %>
+<% if @list.allows?(current_user, :manage) %>
+  <hr>
+  <%= button_to "Delete list", list_path(@list), method: :delete, class: "danger" %>
+<% end %>

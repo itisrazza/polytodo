@@ -5,6 +5,10 @@ class ApplicationController < ActionController::Base
   # Changes to the importmap will invalidate the etag for HTML responses
   stale_when_importmap_changes
 
+  rescue_from Forbidden do
+    render "shared/forbidden", status: :forbidden
+  end
+
   rescue_from ActiveRecord::RecordNotFound do
     render "shared/not_found", status: :not_found
   end

@@ -2,7 +2,8 @@
 
 Black-box tests for any Polytodo implementation. They need
 [uv](https://docs.astral.sh/uv/) and an app running in
-[test mode](../spec/operations.md#test-mode). **They delete all of that app's data.**
+[test mode](../spec/operations.md#test-mode), with its mail sent to `localhost:1025`,
+where `run` starts a fake server. **They delete all of that app's data.**
 
 ```sh
 ./run http://localhost:3000
@@ -17,4 +18,4 @@ Each test signs up its own user, so tests run in parallel. Tests marked `clock` 
 themselves, because the clock is shared by the whole app. The API client checks every
 response against [`openapi.yaml`](../spec/openapi.yaml), so tests only assert behaviour.
 
-Only tier 1 is covered so far.
+Tiers 1 and 2 are covered so far.

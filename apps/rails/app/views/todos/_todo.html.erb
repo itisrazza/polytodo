@@ -1,14 +1,17 @@
 <li class="<%= "finished" if todo.finished? %>">
   <% verb, status = todo.finished? ? %w[Reopen open] : %w[Complete done] %>
+  <% if editable %>
   <%= button_to todo_path(todo), method: :patch, class: "check", "aria-label": "#{verb} #{todo.title}",
         params: { todo: { status:, version: todo.version } } do %><%= "✓" if todo.finished? %><% end %>
+  <% end %>
   <span class="grow">
     <%= link_to todo.title, edit_todo_path(todo) %>
     <% if todo.status_in_progress? || todo.status_cancelled? %><span class="tag"><%= todo.status.humanize %></span><% end %>
     <% unless todo.priority_none? %><span class="tag <%= todo.priority %>"><%= todo.priority.humanize %></span><% end %>
+    <% if todo.assignee %><span class="tag"><%= todo.assignee.name %></span><% end %>
     <% if todo.due %>
       <span class="tag <%= "overdue" if todo.overdue_for?(current_user) %>"><%= "Overdue: " if todo.overdue_for?(current_user) %><%= due_label(todo.due) %></span>
     <% end %>
   </span>
-  <%= button_to "Delete", todo_path(todo), method: :delete, class: "quiet", "aria-label": "Delete #{todo.title}" %>
+  <%= button_to "Delete", todo_path(todo), method: :delete, class: "quiet", "aria-label": "Delete #{todo.title}" if editable %>
 </li>

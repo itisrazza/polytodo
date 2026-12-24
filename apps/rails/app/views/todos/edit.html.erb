@@ -12,6 +12,8 @@
   <%= form.select :status, options_for_enum(Todo.statuses) %>
   <%= form.label :priority %>
   <%= form.select :priority, options_for_enum(Todo.priorities) %>
+  <%= form.label :assignee_id, "Assignee" %>
+  <%= form.select :assignee_id, assignee_options(@todo.list), include_blank: "Nobody" %>
   <%= label_tag "due_date", "Due date" %>
   <%= date_field_tag "due[date]", @due_date, id: "due_date" %>
   <%= label_tag "due_time", "Due time" %>

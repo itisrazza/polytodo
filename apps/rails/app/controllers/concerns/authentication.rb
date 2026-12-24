@@ -21,7 +21,11 @@ module Authentication
   end
 
   def require_sign_in
-    return if current_user
+    if current_user
+      Current.user = current_user
+      Current.source = "web"
+      return
+    end
     session[:return_to] = request.fullpath if request.get? || request.head?
     redirect_to sign_in_path
   end

@@ -21,6 +21,9 @@ gem "bcrypt", "~> 3.1.7"
 # Bundled so that time zones do not depend on the host having tzdata
 gem "tzinfo-data"
 
+# Background jobs, kept in Postgres
+gem "solid_queue"
+
 # Reduces boot times through caching; required in config/boot.rb
 gem "bootsnap", require: false
 

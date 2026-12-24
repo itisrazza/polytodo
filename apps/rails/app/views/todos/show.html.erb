@@ -1,0 +1,10 @@
+<% content_for :title, @todo.title %>
+<h1><%= @todo.title %></h1>
+<div class="prose"><%= simple_format(h(@todo.description), {}, sanitize: false) %></div>
+<dl>
+  <dt>Status</dt><dd><%= @todo.status.humanize %></dd>
+  <dt>Priority</dt><dd><%= @todo.priority.humanize %></dd>
+  <dt>Assignee</dt><dd><%= @todo.assignee&.name || "Nobody" %></dd>
+  <dt>Due</dt><dd><%= @todo.due ? due_label(@todo.due) : "Not set" %></dd>
+</dl>
+<p><%= link_to "Back to #{@todo.list.name}", @todo.list %></p>

@@ -80,7 +80,8 @@ view, search, recommendation and CalDAV listing at once.
 
 Each list has an append-only log of `actor_id`, `action`, `subject_id`, `at` and the
 changed field names. Every successful change adds exactly one entry; rejected changes
-add none. Changes made through CalDAV or MCP are logged too, with their `source`.
+add none, and a change that has effects elsewhere, such as unassigning a removed member's
+todos, adds one for each. Changes made through CalDAV or MCP are logged too, with their `source`.
 
 ## Attachments
 

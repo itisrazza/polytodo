@@ -1,13 +1,21 @@
 <% content_for :title, @list.name %>
+<% turbo_refreshes_with method: :morph, scroll: :preserve %>
+<%= tag.div hidden: true, data: { controller: "live", live_url_value: list_events_path(@list, after: @list.change_seq) } %>
 <div class="heading">
   <h1><%= render "shared/dot", colour: @list.colour %> <%= @list.name %></h1>
-  <%= link_to "Edit list", edit_list_path(@list) %>
+  <nav aria-label="List">
+    <%= link_to "Members", list_members_path(@list) %>
+    <%= link_to "Activity", list_activity_index_path(@list) %>
+    <%= link_to "Edit list", edit_list_path(@list) if @list.allows?(current_user, :edit) %>
+  </nav>
 </div>
 
-<%= form_with model: [ @list, @todo ], class: "inline" do |form| %>
+<% if @list.allows?(current_user, :edit) %>
+<%= form_with model: [ @list, @todo ], class: "inline", id: "new_todo", data: { turbo_permanent: true } do |form| %>
   <%= form.label :title, "New to-do", class: "hidden" %>
   <%= form.text_field :title, required: true, maxlength: 500, placeholder: "New to-do" %>
   <%= form.button "Add to-do" %>
+<% end %>
 <% end %>
 
 <%= form_with url: list_path(@list), method: :get, class: "inline filters" do |form| %>
@@ -15,6 +23,8 @@
   <%= form.select :status, options_for_select(options_for_enum(Todo.statuses), @query[:status]), include_blank: "Any" %>
   <%= form.label :priority %>
   <%= form.select :priority, options_for_select(options_for_enum(Todo.priorities), @query[:priority]), include_blank: "Any" %>
+  <%= form.label :assignee_id, "Assignee" %>
+  <%= form.select :assignee_id, options_for_select([ [ "Nobody", "none" ] ] + assignee_options(@list), @query[:assignee_id]), include_blank: "Anyone" %>
   <%= form.label :sort %>
   <%= form.select :sort, options_for_select([ [ "Oldest first", "created_at" ], [ "Newest first", "-created_at" ], [ "Due date", "due" ], [ "Priority", "-priority" ] ], @query[:sort]) %>
   <%= form.button "Apply", name: nil, class: "quiet" %>
@@ -22,7 +32,7 @@
 
 <% if @todos.any? %>
   <ul class="cards" aria-label="To-dos">
-    <%= render partial: "todos/todo", collection: @todos %>
+    <%= render partial: "todos/todo", collection: @todos, locals: { editable: @list.allows?(current_user, :edit) } %>
   </ul>
 <% else %>
   <p class="empty"><%= @query.except(:sort).empty? ? "Nothing to do yet." : "No to-dos match." %></p>

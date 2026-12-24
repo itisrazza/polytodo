@@ -178,3 +178,50 @@ def test_signing_out_ends_the_session_on_the_server(signed_in, base_url):
     button(signed_in, "Sign out").click()
     expect(button(signed_in, "Sign in")).to_be_visible()
     assert httpx.get(base_url, cookies=stolen).status_code in (302, 303)
+
+
+def test_accepting_an_invitation(page, user, base_url, mail_to):
+    home, guest = user.list("Shared"), unique_email()
+    user.post(f"/lists/{home['id']}/invitations", {"email": guest, "role": "viewer"})
+    user.todo(home, "Look only")
+    page.goto(re.search(r"https?://\S+", mail_to(guest)["text"])[0])
+    page.goto("/sign-up")
+    page.get_by_label("Name").fill("Guest")
+    page.get_by_label("Email").fill(guest)
+    page.get_by_label("Password").fill(PASSWORD)
+    button(page, "Create account").click()
+    button(page, "Accept invitation").click()
+
+    expect(page.get_by_role("heading", name="Shared")).to_be_visible()
+    expect(page.get_by_role("link", name="Look only")).to_be_visible()
+    for name in ("Add to-do", "Complete Look only", "Delete Look only"):
+        expect(button(page, name)).to_have_count(0)
+    page.get_by_role("link", name="Look only").click()
+    expect(page.get_by_role("heading", name="Look only")).to_be_visible()
+
+
+def test_inviting_and_activity(signed_in, user, mail_to):
+    page, home, guest = signed_in, user.list("Home"), unique_email()
+    page.reload()
+    page.get_by_role("link", name="Home", exact=True).click()
+    page.get_by_role("link", name="Members", exact=True).click()
+    page.get_by_label("Email").fill(guest)
+    page.get_by_label("Role", exact=True).select_option("Editor")
+    button(page, "Send invitation").click()
+    expect(page.get_by_role("status")).to_contain_text(guest)
+    mail_to(guest)
+    page.goto(page.url.replace("/members", "/activity"))
+    expect(page.get_by_role("listitem").filter(has_text=user.user["name"])).to_have_count(2)
+
+
+@pytest.mark.parametrize("page", [True], indirect=True, ids=["js"])
+def test_live_updates_in_the_page(signed_in, user):
+    page, home = signed_in, user.list("Home")
+    page.reload()
+    page.get_by_role("link", name="Home", exact=True).click()
+    page.get_by_label("New to-do").fill("Half typed")
+    todo = user.todo(home, "From elsewhere")
+    expect(page.get_by_role("link", name="From elsewhere", exact=True)).to_be_visible(timeout=3000)
+    user.patch(todo, {"title": "Renamed"})
+    expect(page.get_by_role("link", name="Renamed", exact=True)).to_be_visible(timeout=3000)
+    expect(page.get_by_label("New to-do")).to_have_value("Half typed")

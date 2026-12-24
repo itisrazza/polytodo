@@ -1,5 +1,7 @@
 class ListsController < ApplicationController
-  before_action :set_list, only: %i[show edit update destroy]
+  before_action(only: :show) { @list = current_user.list!(params[:id]) }
+  before_action(only: %i[edit update]) { @list = current_user.list!(params[:id], :edit) }
+  before_action(only: :destroy) { @list = current_user.list!(params[:id], :manage) }
 
   def index
     @lists = current_user.lists.live.order(:created_at, :id)
@@ -8,8 +10,8 @@ class ListsController < ApplicationController
 
   def show
     @todo = Todo.new
-    @query = params.permit(:status, :priority, :sort).compact_blank
-    @todos, @next_cursor = TodoQuery.new(@list.todos.live, @query).page(cursor: params[:cursor].presence, limit: 50)
+    @query = params.permit(:status, :priority, :assignee_id, :sort).compact_blank
+    @todos, @next_cursor = TodoQuery.new(@list.todos.live.preload(:assignee), @query).page(cursor: params[:cursor].presence, limit: 50)
   rescue TodoQuery::Invalid, Keyset::InvalidCursor
     redirect_to @list
   end
@@ -42,13 +44,12 @@ class ListsController < ApplicationController
   end
 
   def restore
-    list = current_user.lists.retained.find(params[:id])
+    list = current_user.restorable_list!(params[:id])
     list.restore!
     redirect_to list, notice: "Restored “#{list.name}”.", status: :see_other
   end
 
   private
 
-  def set_list = @list = current_user.lists.live.find(params[:id])
   def list_params = params.expect(list: %i[name colour version])
 end

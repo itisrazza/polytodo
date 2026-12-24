@@ -36,4 +36,6 @@ Three kinds of credential, each for a different client:
 ## Invitations
 
 An owner invites an email address with a role. The invitation is emailed, works once and
-expires after 7 days. The accepting user must be signed in with the invited address.
+expires after 7 days. The accepting user must be signed in with the invited address. The
+owner can see and revoke pending invitations. The secret appears only in the email, as a
+link to `/invitations/{token}`.

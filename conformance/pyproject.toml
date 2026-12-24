@@ -3,6 +3,7 @@ name = "polytodo-conformance"
 version = "0"
 requires-python = ">=3.12"
 dependencies = [
+  "aiosmtpd",
   "httpx",
   "jsonschema",
   "playwright",

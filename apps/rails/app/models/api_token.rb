@@ -8,6 +8,9 @@ class ApiToken < ApplicationRecord
 
   before_validation :generate_secret, on: :create
 
+  # Tokens last until they're revoked.
+  scope :active, -> { all }
+
   def self.authenticate(secret) = find_by(digest: digest(secret))
 
   # The secret is long and random, so a fast hash is enough.

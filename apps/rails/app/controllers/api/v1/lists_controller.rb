@@ -5,7 +5,7 @@ class Api::V1::ListsController < Api::V1::BaseController
     render_page(ORDER.page(current_user.lists.live.preload(:memberships), **paging)) { |list| list_json(list) }
   end
 
-  def show = render_list(find_list)
+  def show = render_list(current_user.list!(params[:id]))
 
   def create
     fields = input(**field_types)
@@ -13,21 +13,21 @@ class Api::V1::ListsController < Api::V1::BaseController
   end
 
   def update
-    list = find_list
+    list = current_user.list!(params[:id], :edit)
     check_version list
     list.update!(input(**field_types))
     render_list list
   end
 
   def destroy
-    list = find_list
+    list = current_user.list!(params[:id], :manage)
     check_version list
     list.soft_delete!
     head :no_content
   end
 
   def restore
-    list = current_user.lists.retained.find(params[:id])
+    list = current_user.restorable_list!(params[:id])
     list.restore!
     render_list list
   end
@@ -35,6 +35,5 @@ class Api::V1::ListsController < Api::V1::BaseController
   private
 
   def field_types = { name: :string, colour: :string }
-  def find_list = current_user.lists.live.find(params[:id])
   def render_list(list, **) = render_versioned(list, list_json(list), **)
 end

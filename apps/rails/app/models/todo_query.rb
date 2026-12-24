@@ -35,6 +35,7 @@ class TodoQuery
     scope = @scope
     scope = scope.where(status: choice(:status, Todo.statuses)) if @params[:status]
     scope = scope.where(priority: choice(:priority, Todo.priorities)) if @params[:priority]
+    scope = scope.where(assignee_id: assignee) if @params[:assignee_id]
     scope = scope.where(due_at: instant(:due_after)..) if @params[:due_after]
     scope = scope.where(due_at: ...instant(:due_before)) if @params[:due_before]
     scope
@@ -42,6 +43,13 @@ class TodoQuery
 
   def choice(field, values)
     values.key?(@params[field]) ? @params[field] : raise(Invalid, field)
+  end
+
+  # "none" finds to-dos that aren't assigned to anyone.
+  def assignee
+    id = @params[:assignee_id]
+    return if id == "none"
+    id.to_s.match?(/\A\h{8}(-\h{4}){3}-\h{12}\z/) ? id : raise(Invalid, :assignee_id)
   end
 
   def instant(field)

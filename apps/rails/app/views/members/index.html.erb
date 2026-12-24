@@ -1,0 +1,40 @@
+<% content_for :title, "Members of #{@list.name}" %>
+<% owner = @list.allows?(current_user, :manage) %>
+<h1>Members of <%= link_to @list.name, @list %></h1>
+<ul class="cards">
+  <% @list.memberships.includes(:user).order(:created_at).each do |membership| %>
+    <li>
+      <span class="grow"><%= membership.user.name %> <small><%= membership.user.email %></small></span>
+      <% if owner && !membership.owner? %>
+        <%= form_with url: list_member_path(@list, membership.user_id), method: :patch, class: "inline compact" do |form| %>
+          <%= form.select :role, [ %w[Editor editor], %w[Viewer viewer] ], { selected: membership.role }, "aria-label": "Role of #{membership.user.name}", id: "role_#{membership.id}" %>
+          <%= form.button "Change", class: "quiet", "aria-label": "Change role of #{membership.user.name}" %>
+        <% end %>
+        <%= button_to "Remove", list_member_path(@list, membership.user_id), method: :delete, class: "quiet", "aria-label": "Remove #{membership.user.name}" %>
+      <% else %>
+        <span class="tag"><%= membership.role.humanize %></span>
+        <%= button_to "Leave list", list_member_path(@list, current_user), method: :delete, class: "quiet" if membership.user_id == current_user.id && !membership.owner? %>
+      <% end %>
+    </li>
+  <% end %>
+</ul>
+
+<% if owner %>
+  <h2>Invite someone</h2>
+  <%= render "shared/errors", record: @invitation %>
+  <%= form_with model: @invitation, url: list_invitations_path(@list), class: "inline" do |form| %>
+    <%= form.label :email %>
+    <%= form.email_field :email, required: true %>
+    <%= form.label :role %>
+    <%= form.select :role, [ %w[Editor editor], %w[Viewer viewer] ] %>
+    <%= form.button "Send invitation" %>
+  <% end %>
+  <ul class="cards">
+    <% @list.invitations.pending.order(:created_at).each do |invitation| %>
+      <li>
+        <span class="grow"><%= invitation.email %> <span class="tag">Invited as <%= invitation.role %></span></span>
+        <%= button_to "Revoke", list_invitation_path(@list, invitation), method: :delete, class: "quiet", "aria-label": "Revoke invitation for #{invitation.email}" %>
+      </li>
+    <% end %>
+  </ul>
+<% end %>

@@ -1,0 +1,11 @@
+<% content_for :title, "Activity in #{@list.name}" %>
+<h1>Activity in <%= link_to @list.name, @list %></h1>
+<ul class="cards">
+  <% @activities.each do |activity| %>
+    <li>
+      <span class="grow"><strong><%= activity.actor.name %></strong> <%= activity_sentence(activity, @titles) %></span>
+      <small><%= activity.created_at.in_time_zone(current_user.time_zone).strftime("%-d %b, %H:%M") %><%= " via #{activity.source.upcase}" unless activity.source == "web" %></small>
+    </li>
+  <% end %>
+</ul>
+<%= link_to "Next page", list_activity_index_path(@list, cursor: @next_cursor) if @next_cursor %>

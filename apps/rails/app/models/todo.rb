@@ -1,9 +1,11 @@
 class Todo < ApplicationRecord
   include SoftDeletable
+  include Tracked
 
   self.locking_column = :version
 
   belongs_to :list
+  belongs_to :assignee, class_name: "User", optional: true
 
   enum :status, { open: "open", in_progress: "in_progress", done: "done", cancelled: "cancelled" },
        prefix: true, validate: true
@@ -11,6 +13,8 @@ class Todo < ApplicationRecord
 
   validates :title, presence: true, length: { maximum: 500 }
   validates :description, length: { maximum: 20_000 }
+
+  validate :assignee_is_member, if: :will_save_change_to_assignee_id?
 
   before_save :set_completed_at, if: :will_save_change_to_status?
 
@@ -33,6 +37,23 @@ class Todo < ApplicationRecord
   def overdue_for?(user) = !finished? && !!due&.overdue?(user)
 
   private
+
+  # Validation can't see a member who is being removed at the same moment, but the foreign
+  # key can.
+  def create_or_update(**)
+    super
+  rescue ActiveRecord::InvalidForeignKey => error
+    raise unless error.message.include?("todos_assignee_is_member")
+    errors.add(:assignee_id, :invalid)
+    raise ActiveRecord::RecordInvalid, self
+  end
+
+  def tracked_list_id = list_id
+  def number_change = self.change_seq = @change_number = List.next_change!(list_id)
+
+  def assignee_is_member
+    errors.add(:assignee_id, :invalid) if assignee_id_before_type_cast.present? && !list.memberships.exists?(user_id: assignee_id)
+  end
 
   def set_completed_at
     self.completed_at = status_done? ? Time.current : nil

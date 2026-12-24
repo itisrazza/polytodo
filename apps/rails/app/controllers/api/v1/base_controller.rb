@@ -15,12 +15,15 @@ class Api::V1::BaseController < ActionController::API
   CODES = { blank: "required", taken: "taken", too_long: "too_long", too_short: "too_short",
             password_too_long: "too_long" }.freeze
 
+  UUID = /\A\h{8}(-\h{4}){3}-\h{12}\z/
+
   before_action :authenticate
   before_action :require_write_access, unless: -> { request.get? || request.head? }
 
   rescue_from Problem, with: :render_problem
   rescue_from(ActionController::BadRequest) { problem 400, "bad_request" }
   rescue_from(ActiveRecord::RecordNotFound) { problem 404, "not_found" }
+  rescue_from(Forbidden) { problem 403, "forbidden" }
   rescue_from(ActiveRecord::StaleObjectError) { problem 412, "version_mismatch" }
   rescue_from(ActiveRecord::RecordInvalid) do |error|
     invalid error.record.errors.map { |e| { field: e.attribute, code: CODES.fetch(e.type, "invalid") } }.uniq
@@ -43,7 +46,9 @@ class Api::V1::BaseController < ActionController::API
   def authenticate
     secret = request.authorization.to_s[/\ABearer +(\S+)\z/i, 1]
     @current_token = ApiToken.includes(:user).authenticate(secret) if secret
-    problem 401, "unauthenticated", headers: { "WWW-Authenticate" => "Bearer" } unless @current_token
+    return problem(401, "unauthenticated", headers: { "WWW-Authenticate" => "Bearer" }) unless @current_token
+    Current.user = current_user
+    Current.source = "api"
   end
 
   def require_write_access
@@ -72,6 +77,9 @@ class Api::V1::BaseController < ActionController::API
     when :string
       raise ArgumentError unless value.is_a?(String) && value.valid_encoding? && value.exclude?("\0")
       value
+    when :id
+      # Null stays null; anything else that can't be an ID is refused here.
+      value && read_field(value, :string).tap { |id| raise ArgumentError unless id.match?(UUID) }
     when :clearable_string then value.nil? ? "" : read_field(value, :string)
     when :due then value && Due.from_json(value)
     end
@@ -151,6 +159,20 @@ class Api::V1::BaseController < ActionController::API
       created_at: timestamp(user.created_at) }
   end
 
+  def member_json(membership)
+    { user_id: membership.user_id, name: membership.user.name, email: membership.user.email, role: membership.role }
+  end
+
+  def invitation_json(invitation)
+    { id: invitation.id, email: invitation.email, role: invitation.role, expires_at: timestamp(invitation.expires_at) }
+  end
+
+  def activity_json(activity)
+    { id: activity.id, action: activity.action, subject_id: activity.subject_id, fields: activity.fields,
+      actor_id: activity.actor_id, actor_name: activity.actor.name, source: activity.source,
+      at: timestamp(activity.created_at) }
+  end
+
   def list_json(list)
     { id: list.id, name: list.name, colour: list.colour, role: list.role_of(current_user), version: list.version,
       created_at: timestamp(list.created_at), updated_at: timestamp(list.updated_at) }
@@ -158,7 +180,7 @@ class Api::V1::BaseController < ActionController::API
 
   def todo_json(todo)
     { id: todo.id, list_id: todo.list_id, title: todo.title, description: todo.description,
-      status: todo.status, priority: todo.priority, due: todo.due,
+      status: todo.status, priority: todo.priority, due: todo.due, assignee_id: todo.assignee_id,
       completed_at: timestamp(todo.completed_at), version: todo.version,
       created_at: timestamp(todo.created_at), updated_at: timestamp(todo.updated_at) }
   end

@@ -7,5 +7,7 @@ cd "$(dirname "$0")/.."
 export DATABASE_URL RAILS_ENV=conformance POLYTODO_TEST_MODE=1
 export SECRET_KEY_BASE=for-conformance-tests-only-for-conformance-tests-only
 export RAILS_MAX_THREADS="${RAILS_MAX_THREADS:-5}"
+export JOBS_IN_WEB=1
+export APP_URL="${APP_URL:-http://localhost:3100}" SMTP_URL="${SMTP_URL:-smtp://localhost:1025}" MAIL_FROM=polytodo@example.com
 bin/rails db:prepare
 exec bin/rails server "$@"

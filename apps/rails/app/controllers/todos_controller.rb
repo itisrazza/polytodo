@@ -1,8 +1,9 @@
 class TodosController < ApplicationController
-  before_action :set_todo, only: %i[edit update destroy]
+  before_action(only: :edit) { @todo = current_user.todo!(params[:id]) }
+  before_action(only: %i[update destroy]) { @todo = current_user.todo!(params[:id], :edit) }
 
   def create
-    list = current_user.lists.live.find(params[:list_id])
+    list = current_user.list!(params[:list_id], :edit)
     todo = list.todos.build(params.expect(todo: %i[title]))
     if todo.save
       redirect_to list, status: :see_other
@@ -11,7 +12,10 @@ class TodosController < ApplicationController
     end
   end
 
-  def edit = remember_due_fields(@todo.due)
+  def edit
+    return render :show unless @todo.list.allows?(current_user, :edit)
+    remember_due_fields(@todo.due)
+  end
 
   def update
     if assign_todo && @todo.save
@@ -32,18 +36,16 @@ class TodosController < ApplicationController
   end
 
   def restore
-    todo = current_user.todos.retained.find(params[:id])
+    todo = current_user.restorable_todo!(params[:id])
     todo.restore!
     redirect_to todo.list, notice: "Restored “#{todo.title}”.", status: :see_other
   end
 
   private
 
-  def set_todo = @todo = current_user.todos.live.find(params[:id])
-
   # The due fields are only sent by the full form, not by the Complete button.
   def assign_todo
-    @todo.assign_attributes(params.expect(todo: %i[title description status priority version]))
+    @todo.assign_attributes(params.expect(todo: %i[title description status priority assignee_id version]))
     return true unless params[:due]
 
     @due_date, @due_time, @due_zone = params.expect(due: %i[date time zone]).values_at(:date, :time, :zone)

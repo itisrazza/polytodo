@@ -1,7 +1,7 @@
 # JSON API
 
 Base path `/api/v1`. [`openapi.yaml`](openapi.yaml) is the authoritative description of
-request and response shapes. It grows tier by tier and currently covers tier 1.
+request and response shapes. It grows tier by tier and currently covers tiers 1 and 2.
 Conformance checks every response against it.
 
 ## Resources
@@ -15,7 +15,7 @@ GET    /lists                             POST too
 GET    /lists/{id}                        PATCH, DELETE too
 POST   /lists/{id}/restore
 GET    /lists/{id}/members                PATCH, DELETE at /members/{user_id}
-POST   /lists/{id}/invitations
+GET    /lists/{id}/invitations            POST too; DELETE at /invitations/{invitation_id}
 POST   /invitations/{token}/accept
 GET    /lists/{id}/activity
 GET    /lists/{id}/events                 live updates
@@ -64,6 +64,7 @@ and awkward in DynamoDB, which is the point.
 - `due_after` is inclusive and `due_before` exclusive. Both are instants.
 - For sorting and filtering, a date-only `due` counts as the end of that day *in UTC*, so
   the order doesn't depend on who is looking and can be indexed.
+- `assignee_id=none` finds unassigned todos.
 - Todos without a due date come last whichever way `due` is sorted, and don't match
   either due filter.
 - Priority ascends from `none` to `high`. Ties are broken consistently.
@@ -71,7 +72,8 @@ and awkward in DynamoDB, which is the point.
 ## Trash
 
 `GET /trash` lists deleted lists and todos together, most recently deleted first. A
-deleted list stands for its todos, which aren't shown separately.
+deleted list stands for its todos, which aren't shown separately. It shows only what the
+user may restore: lists they own, and todos where they can edit.
 
 Search matches whole words, ignoring case, in titles and descriptions across every list
 the user can read. Ranking is up to the implementation.
@@ -81,7 +83,9 @@ the user can read. Ranking is up to the implementation.
 `GET /lists/{id}/events` is a Server-Sent Events stream. The HTML UI may use another
 transport if that is more idiomatic.
 
-- Each event has a `type`, the subject's `id` and its new `version`. Clients refetch.
+- Each event's data is JSON with a `type`, the subject's `id` and its new `version`, which
+  is null for things without one. Types match the activity log's actions. Clients refetch.
+- Without `Last-Event-ID`, the stream starts with whatever happens next.
 - Events arrive within 2 seconds, including when the write went to another app instance.
 - Reconnecting with `Last-Event-ID` replays missed events, or sends `reset` if they are
   no longer available.

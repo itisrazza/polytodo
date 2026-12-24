@@ -14,8 +14,14 @@ Rails.application.routes.draw do
 
   resources :lists, only: %i[create show edit update destroy], concerns: :restorable do
     resources :todos, only: :create
+    resources :members, only: %i[index update destroy], param: :user_id
+    resources :invitations, only: %i[create destroy]
+    resources :activity, only: :index, controller: "activity"
+    resource :events, only: :show
   end
   resources :todos, only: %i[edit update destroy], concerns: :restorable
+  get "invitations/:token", to: "invitations#show", as: :invitation
+  post "invitations/:token", to: "invitations#accept"
   resource :trash, only: :show, controller: "trash"
   resource :settings, only: %i[show update]
   resources :api_tokens, only: %i[create destroy], path: "settings/tokens"
@@ -34,8 +40,13 @@ Rails.application.routes.draw do
 
       resources :lists, only: %i[index show create update destroy], concerns: :restorable do
         resources :todos, only: %i[index create]
+        resources :members, only: %i[index update destroy], param: :user_id
+        resources :invitations, only: %i[index create destroy]
+        resources :activity, only: :index, controller: "activity"
+        resource :events, only: :show
       end
       resources :todos, only: %i[show update destroy], concerns: :restorable
+      post "invitations/:token/accept", to: "invitations#accept"
       resource :trash, only: :show, controller: "trash"
     end
 

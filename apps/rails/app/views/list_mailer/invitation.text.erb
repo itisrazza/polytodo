@@ -1,0 +1,7 @@
+<%= @inviter.name %> invited you to “<%= @invitation.list.name %>” on Polytodo, as <%= @invitation.role == "editor" ? "an editor" : "a viewer" %>.
+
+To accept, sign in or sign up with this email address at:
+
+<%= @url %>
+
+The link works once, until <%= @invitation.expires_at.strftime("%-d %B %Y") %>.

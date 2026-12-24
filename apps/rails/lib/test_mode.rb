@@ -19,7 +19,8 @@ module TestMode
     end
 
     def reset
-      tables = connection.tables - %w[schema_migrations ar_internal_metadata]
+      # The job queue stays, because its processes keep track of themselves there.
+      tables = connection.tables.reject { |name| name.match?(/\A(schema_migrations|ar_internal_metadata|solid_queue_.*)\z/) }
       connection.execute("TRUNCATE #{tables.map { |table| connection.quote_table_name(table) }.join(", ")}")
     end
 

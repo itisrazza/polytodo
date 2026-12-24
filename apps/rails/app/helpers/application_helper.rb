@@ -7,5 +7,22 @@ module ApplicationHelper
   end
 
   def options_for_enum(values) = values.keys.map { |value| [ value.humanize, value ] }
+  def assignee_options(list) = list.members.order(:name).map { |member| [ member.name, member.id ] }
+
+  def activity_sentence(activity, titles)
+    subject = titles[activity.subject_id]
+    verb = activity.action.split(".").last
+    case activity.action
+    when "member.added" then "joined"
+    when "member.removed"
+      activity.subject_id == activity.actor_id ? "left" : "removed #{subject || "a member"}"
+    when "member.updated" then "changed the role of #{subject || "a member"}"
+    when /\Ainvitation/ then verb == "created" ? "sent an invitation" : "revoked an invitation"
+    else
+      changed = " (#{activity.fields.map { |field| field.delete_suffix("_id").humanize(capitalize: false) }.to_sentence})" if activity.fields.any?
+      "#{verb} #{subject ? "“#{subject}”" : "a to-do that no longer exists"}#{changed}"
+    end
+  end
+
   def time_zones = TZInfo::Timezone.all_identifiers
 end

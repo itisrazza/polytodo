@@ -26,8 +26,21 @@ class User < ApplicationRecord
     false
   end
 
-  # Reads and changes to-dos in lists that haven't been deleted.
-  def todos = Todo.where(list_id: lists.live.select(:id))
+  # Finds a list or to-do that hasn't been deleted, and checks what the user may do with it.
+  def list!(id, ability = :read) = lists.live.find(id).authorize!(self, ability)
+
+  def todo!(id, ability = :read)
+    Todo.live.where(list_id: lists.live.select(:id)).find(id).tap { |todo| todo.list.authorize!(self, ability) }
+  end
+
+  def restorable_list!(id) = lists.retained.find(id).authorize!(self, :manage)
+
+  def restorable_todo!(id)
+    Todo.retained.where(list_id: lists.live.select(:id)).find(id).tap { |todo| todo.list.authorize!(self, :edit) }
+  end
+
+  # The lists where the user's role allows something.
+  def lists_that_allow(ability) = lists.where(memberships: { role: List::ROLES_THAT_CAN.fetch(ability) })
 
   private
 
