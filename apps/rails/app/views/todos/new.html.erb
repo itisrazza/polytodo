@@ -1,0 +1,8 @@
+<% content_for :title, "New to-do" %>
+<h1>New to-do</h1>
+<%= render "shared/errors", record: @todo %>
+<%= form_with model: [ @todo.list, @todo ] do |form| %>
+  <%= render "todos/fields", form: form, todo: @todo %>
+  <%= form.button "Add to-do" %>
+<% end %>
+<p><%= link_to "Back to #{@todo.list.name}", @todo.list %></p>

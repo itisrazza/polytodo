@@ -31,6 +31,9 @@ gem "aws-sdk-s3", require: false
 gem "webauthn"
 gem "jwt"
 
+# The AI features, which are optional
+gem "anthropic"
+
 # The protocol that users' own agents speak
 gem "mcp"
 

@@ -10,4 +10,11 @@
       </li>
     <% end %>
   </ul>
+  <% if Ai.available_to?(current_user) %>
+    <div data-controller="briefing" data-briefing-url-value="<%= briefing_path %>">
+      <button type="button" class="quiet" hidden data-briefing-target="ask" data-action="briefing#start">Brief me</button>
+      <p role="alert" data-briefing-target="problem"></p>
+      <ul aria-label="Briefing" aria-live="polite" data-briefing-target="lines"></ul>
+    </div>
+  <% end %>
 </section>

@@ -25,7 +25,9 @@ Rails.application.routes.draw do
     resources :invitations, only: %i[create destroy]
     resources :activity, only: :index, controller: "activity"
     resource :events, only: :show
+    resource :draft, only: :create
   end
+  resource :briefing, only: :show
   resources :todos, only: %i[edit update destroy], concerns: :restorable do
     resources :attachments, only: :create
   end
@@ -43,6 +45,8 @@ Rails.application.routes.draw do
 
   # A form with errors is shown at the address it was sent to, so refreshing asks for these.
   get "lists", to: redirect("/")
+  get "lists/:id/draft", to: redirect("/lists/%{id}")
+  get "lists/:id/todos", to: redirect("/lists/%{id}")
   get "todos/:id", to: redirect("/todos/%{id}/edit")
   get "todos/:id/attachments", to: redirect("/todos/%{id}/edit")
   get "settings/tokens", to: redirect("/settings")

@@ -10,5 +10,6 @@ export RAILS_MAX_THREADS="${RAILS_MAX_THREADS:-5}"
 export JOBS_IN_WEB=1
 export APP_URL="${APP_URL:-http://localhost:3100}" SMTP_URL="${SMTP_URL:-smtp://localhost:1025}" MAIL_FROM=polytodo@example.com
 export OIDC_ISSUER="${OIDC_ISSUER:-http://localhost:8025/oidc}" OIDC_CLIENT_ID=polytodo OIDC_CLIENT_SECRET=oidc-secret OIDC_NAME=Example
+export AI_MODEL=fake ANTHROPIC_API_KEY=fake-key ANTHROPIC_BASE_URL=http://localhost:8025/ai AI_TIMEOUT=3 AI_DAILY_LIMIT=5
 bin/rails db:prepare
 exec bin/rails server "$@"

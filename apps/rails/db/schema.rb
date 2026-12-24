@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_25_000006) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_25_000007) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -48,6 +48,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_000006) do
     t.datetime "created_at", precision: 3, null: false
     t.index ["list_id", "seq"], name: "index_activities_on_list_id_and_seq", unique: true
     t.index ["subject_id"], name: "index_activities_on_subject_id"
+  end
+
+  create_table "ai_usages", primary_key: ["user_id", "date"], force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.date "date", null: false
+    t.integer "requests", null: false
+    t.datetime "created_at", precision: 3, null: false
+    t.index ["created_at"], name: "index_ai_usages_on_created_at"
   end
 
   create_table "api_tokens", id: :uuid, default: nil, force: :cascade do |t|
@@ -371,12 +379,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_000006) do
     t.string "time_zone", default: "UTC", null: false
     t.datetime "created_at", precision: 3, null: false
     t.datetime "updated_at", precision: 3, null: false
+    t.boolean "ai_enabled", default: false, null: false
     t.index ["email"], name: "index_users_on_email", unique: true
   end
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "activities", "lists", on_delete: :cascade
   add_foreign_key "activities", "users", column: "actor_id"
+  add_foreign_key "ai_usages", "users", on_delete: :cascade
   add_foreign_key "api_tokens", "users", on_delete: :cascade
   add_foreign_key "app_passwords", "users", on_delete: :cascade
   add_foreign_key "attachments", "todos"

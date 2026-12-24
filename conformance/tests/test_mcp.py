@@ -4,6 +4,7 @@ each tool's output schema."""
 import asyncio
 import json
 import uuid
+from concurrent.futures import ThreadPoolExecutor
 
 import httpx
 import httpx2
@@ -30,7 +31,9 @@ class Agent:
                 async with Client(streamable_http_client(self.url, http_client=http), mode=self.mode) as client:
                     return await work(client)
 
-        return asyncio.run(connected())
+        # Apart from Playwright, which has an event loop in this thread.
+        with ThreadPoolExecutor(1) as thread:
+            return thread.submit(asyncio.run, connected()).result()
 
     def result(self, tool, **arguments):
         return self.run(lambda client: client.call_tool(tool, arguments))

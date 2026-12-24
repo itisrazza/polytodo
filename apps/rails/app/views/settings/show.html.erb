@@ -6,6 +6,15 @@
   <%= form.text_field :name, required: true, maxlength: 200 %>
   <%= form.label :time_zone %>
   <%= form.select :time_zone, time_zones | [ @user.time_zone_in_database ] %>
+  <% if Ai.configured? %>
+    <p>
+      <%= form.check_box :ai_enabled, "aria-describedby": "ai_about" %>
+      <%= form.label :ai_enabled, "Use AI features" %>
+    </p>
+    <p id="ai_about">They can draft to-dos from a description, and brief you on your day. For that, what you
+      describe, the names of the people in that list, and the titles, dates and priorities of your
+      recommended to-dos are sent to an AI provider.</p>
+  <% end %>
   <%= form.button "Save" %>
 <% end %>
 

@@ -4,7 +4,8 @@ class Sweeper
   BATCH = 500
 
   EXPIRED = { Session => Session::LIFETIME, Invitation => Invitation::LIFETIME, IdempotencyKey => IdempotencyKey::LIFETIME,
-              SignInAttempt => SignInAttempt::WINDOW, Recommendation => Recommendation::RETENTION }.freeze
+              SignInAttempt => SignInAttempt::WINDOW, Recommendation => Recommendation::RETENTION,
+              AiUsage => AiUsage::LIFETIME }.freeze
 
   def self.sweep = new.sweep
 

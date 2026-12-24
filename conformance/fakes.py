@@ -2,6 +2,8 @@
 
 SMTP on port 1025. HTTP on port 8025:
   GET /mail?to=ADDRESS   messages received for an address, oldest first
+  /ai                    an AI provider with Anthropic's Messages API, which does as the prompt says:
+                         see `reply`. GET /ai/requests?containing=TEXT returns what it was sent
   /oidc                  an OpenID Connect provider that lets people be whoever they say
 """
 
@@ -11,6 +13,7 @@ import email.policy
 import hashlib
 import html
 import json
+import re
 import secrets
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -24,6 +27,7 @@ ISSUER = "http://localhost:8025/oidc"
 CLIENT = "Basic " + base64.b64encode(b"polytodo:oidc-secret").decode()
 
 messages = []
+prompts = []
 codes = {}
 key, other_key = (rsa.generate_private_key(public_exponent=65537, key_size=2048) for _ in range(2))
 key_id = secrets.token_hex(8)
@@ -43,6 +47,8 @@ class Http(BaseHTTPRequestHandler):
         query = {name: values[0] for name, values in parse_qs(url.query).items()}
         if url.path == "/mail":
             return self.json([m for m in list(messages) if query["to"] in m["to"]])
+        if url.path == "/ai/requests":
+            return self.json([p for p in list(prompts) if query["containing"] in json.dumps(p)])
         if url.path == "/oidc/.well-known/openid-configuration":
             names = {"authorization_endpoint": "authorize", "token_endpoint": "token", "jwks_uri": "jwks"}
             return self.json({"issuer": ISSUER} | {name: f"{ISSUER}/{path}" for name, path in names.items()})
@@ -58,6 +64,8 @@ class Http(BaseHTTPRequestHandler):
 
     def do_POST(self):
         body = self.rfile.read(int(self.headers["Content-Length"])).decode()
+        if self.path == "/ai/v1/messages":
+            return self.reply(json.loads(body))
         form = {name: values[0] for name, values in parse_qs(body).items()}
         if self.path.startswith("/oidc/authorize"):
             if form.get("deny"):
@@ -96,6 +104,54 @@ class Http(BaseHTTPRequestHandler):
         else:
             token = jwt.encode(claims, key if signed == "properly" else other_key, algorithm="RS256", headers=headers)
         self.json({"access_token": secrets.token_urlsafe(), "token_type": "Bearer", "id_token": token})
+
+    def reply(self, prompt):
+        """Finds "fake:" in the prompt, followed by JSON in base64url with any of:
+        text      the reply, whole or in pieces, where {long} becomes 5,000 letters
+        pause     seconds before each piece
+        stop      the reason for stopping
+        status    an HTTP status to fail with
+        garbage   true to send something that isn't a reply at all
+        """
+        if "fake-key" not in (self.headers["x-api-key"], (self.headers["Authorization"] or "").removeprefix("Bearer ")):
+            return self.json({"type": "error", "error": {"type": "authentication_error", "message": "Wrong key"}}, 401)
+        prompts.append(prompt)
+        found = re.search(r"fake:([\w-]+)", json.dumps(prompt["messages"]))
+        plan = json.loads(base64.urlsafe_b64decode(found[1] + "==")) if found else {"status": 500}
+        if "status" in plan:
+            return self.json({"type": "error", "error": {"type": "api_error", "message": "As asked"}}, plan["status"])
+        if plan.get("garbage"):
+            return self.respond(200, "text/event-stream", b"event: message_start\ndata: {]\n\n")
+
+        text = plan.get("text", "")
+        pieces = [piece.replace("{long}", "a" * 5000) for piece in ([text] if isinstance(text, str) else text)]
+        pause = plan.get("pause", 0)
+        stop, usage = plan.get("stop", "end_turn"), {"input_tokens": 100, "output_tokens": 20}
+        message = {"id": f"msg_{secrets.token_hex(8)}", "type": "message", "role": "assistant", "model": prompt["model"]}
+        if not prompt.get("stream"):
+            time.sleep(pause * len(pieces))
+            content = [{"type": "text", "text": "".join(pieces)}]
+            return self.json({**message, "content": content, "stop_reason": stop, "stop_sequence": None, "usage": usage})
+
+        self.send_response(200)
+        self.send_header("Content-Type", "text/event-stream")
+        self.end_headers()
+        try:
+            started = {**message, "content": [], "stop_reason": None, "stop_sequence": None, "usage": {**usage, "output_tokens": 0}}
+            self.event("message_start", message=started)
+            self.event("content_block_start", index=0, content_block={"type": "text", "text": ""})
+            for piece in pieces:
+                time.sleep(pause)
+                self.event("content_block_delta", index=0, delta={"type": "text_delta", "text": piece})
+            self.event("content_block_stop", index=0)
+            self.event("message_delta", delta={"stop_reason": stop, "stop_sequence": None}, usage={"output_tokens": 20})
+            self.event("message_stop")
+        except OSError:
+            pass  # the app stopped waiting
+
+    def event(self, type, **data):
+        self.wfile.write(f"event: {type}\ndata: {json.dumps({'type': type, **data})}\n\n".encode())
+        self.wfile.flush()
 
     def json(self, body, status=200):
         self.respond(status, "application/json", json.dumps(body).encode())

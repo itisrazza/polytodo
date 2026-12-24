@@ -16,6 +16,13 @@
   <%= form.text_field :title, required: true, maxlength: 500, placeholder: "New to-do" %>
   <%= form.button "Add to-do" %>
 <% end %>
+<% if Ai.available_to?(current_user) %>
+<%= form_with url: list_draft_path(@list), scope: :draft, class: "inline", id: "new_draft", data: { turbo: false, turbo_permanent: true } do |form| %>
+  <%= form.label :text, "Describe a to-do", class: "hidden" %>
+  <%= form.text_field :text, required: true, maxlength: Draft::LONGEST, placeholder: "Or describe one: ask Sam for the invoice by Friday" %>
+  <%= form.button "Draft", class: "quiet" %>
+<% end %>
+<% end %>
 <% end %>
 
 <%= form_with url: list_path(@list), method: :get, class: "inline filters" do |form| %>

@@ -18,4 +18,4 @@ Each test signs up its own user, so tests run in parallel. Tests marked `clock` 
 themselves, because the clock is shared by the whole app. The API client checks every
 response against [`openapi.yaml`](../spec/openapi.yaml), so tests only assert behaviour.
 
-Tiers 1 to 5, and the MCP server from tier 6, are covered so far.
+Every tier is covered. Tests of the optional AI features are skipped for apps without them.
