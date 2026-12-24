@@ -10,9 +10,9 @@ outside service, not which model is best.
   draft. The user confirms it before anything is saved.
 - **Daily briefing.** A short streamed summary of today's recommendations. The model may
   explain and reorder them, but not add any. The scored list stays available.
-- **MCP server.** Lets a user's own assistant list, search, create, update and complete
-  todos. It uses the same authorization, validation and activity log as the API, and
-  needs no model on our side.
+
+The [MCP server](mcp.md) is separate and required: it serves users' own agents and does
+no inference itself.
 
 ## Rules
 

@@ -9,6 +9,7 @@ Status: **draft**. Expect changes until the first implementation passes conforma
 | [api.md](api.md) | JSON API conventions, resources, live updates |
 | [caldav.md](caldav.md) | Todos as `VTODO`s, sync |
 | [persistence.md](persistence.md) | Access patterns and guarantees for any database |
+| [mcp.md](mcp.md) | MCP server for users' own agents |
 | [jobs.md](jobs.md) | Recommendations, reminders, sweeping |
 | [ai.md](ai.md) | Optional AI features |
 | [operations.md](operations.md) | Configuration, telemetry, test mode |
@@ -27,7 +28,8 @@ Tiers let an implementation be useful before it is complete.
 | **3. CalDAV** | App passwords, `VTODO`s, incremental sync |
 | **4. Background** | Recommendations, reminder emails, sweeping |
 | **5. Rich** | Recurrence, attachments, search, passkeys, OIDC |
-| **AI** (optional) | Quick add, daily briefing, MCP server |
+| **6. Agents** | MCP server |
+| **AI** (optional) | Quick add, daily briefing |
 
-Tiers 1 to 5 make a complete implementation. AI is reported separately and never
+Tiers 1 to 6 make a complete implementation. AI is reported separately and never
 affects whether an app is complete.
