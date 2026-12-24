@@ -11,9 +11,9 @@ AI features.
 
 - [`spec/`](spec/) says what every implementation must do. It describes behaviour,
   not tables, so the database can vary as well as the framework.
-- `conformance/` will hold black-box tests that run unchanged against every
+- [`conformance/`](conformance/) has black-box tests that run unchanged against every
   implementation, over HTTP, CalDAV and a browser.
-- `apps/{framework}[-{variation}]/` will hold the implementations.
+- `apps/{framework}[-{variation}]/` holds the implementations.
 - `bench/`, `deploy/` and `results/` will hold load scripts, deployment targets and
   measurements.
 
@@ -39,6 +39,8 @@ Next.js should be a revealing one. Its route handlers don't cover `PROPFIND` or 
 and it has no built-in job runner, so CalDAV and background work need something beside it.
 
 Later candidates: Phoenix, Django and Spring Boot.
+
+So far there is [`rails`](apps/rails/), covering tier 1.
 
 ## Comparing fairly
 

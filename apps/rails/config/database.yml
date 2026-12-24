@@ -1,0 +1,21 @@
+# Set DATABASE_URL to use another server; it overrides the settings here.
+default: &default
+  adapter: postgresql
+  encoding: unicode
+  max_connections: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+
+development:
+  <<: *default
+  database: polytodo_development
+
+test:
+  <<: *default
+  database: polytodo_test
+
+conformance:
+  <<: *default
+  database: polytodo_conformance
+
+production:
+  <<: *default
+  url: <%= ENV["DATABASE_URL"] %>

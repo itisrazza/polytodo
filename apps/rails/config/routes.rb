@@ -1,0 +1,44 @@
+Rails.application.routes.draw do
+  root "lists#index"
+
+  get "health/live", to: "health#live"
+  get "health/ready", to: "health#ready"
+
+  get "sign-up", to: "registrations#new"
+  post "sign-up", to: "registrations#create"
+  get "sign-in", to: "sessions#new"
+  post "sign-in", to: "sessions#create"
+  delete "sign-out", to: "sessions#destroy"
+
+  concern(:restorable) { post :restore, on: :member }
+
+  resources :lists, only: %i[create show edit update destroy], concerns: :restorable do
+    resources :todos, only: :create
+  end
+  resources :todos, only: %i[edit update destroy], concerns: :restorable
+  resource :trash, only: :show, controller: "trash"
+  resource :settings, only: %i[show update]
+  resources :api_tokens, only: %i[create destroy], path: "settings/tokens"
+
+  # A form with errors is shown at the address it was sent to, so refreshing asks for these.
+  get "lists", to: redirect("/")
+  get "todos/:id", to: redirect("/todos/%{id}/edit")
+  get "settings/tokens", to: redirect("/settings")
+
+  namespace :api do
+    namespace :v1 do
+      resources :users, only: :create
+      resource :me, only: %i[show update], controller: "users"
+      resources :sessions, only: :create
+      delete "sessions/current", to: "sessions#destroy"
+
+      resources :lists, only: %i[index show create update destroy], concerns: :restorable do
+        resources :todos, only: %i[index create]
+      end
+      resources :todos, only: %i[show update destroy], concerns: :restorable
+      resource :trash, only: :show, controller: "trash"
+    end
+
+    match "*path", to: "v1/base#route_not_found", via: :all
+  end
+end

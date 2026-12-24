@@ -1,0 +1,18 @@
+{
+  "ignored_warnings": [
+    {
+      "warning_type": "SQL Injection",
+      "fingerprint": "3cb83b97a33d7e7163b9427ffc6a2f960cd254928758266461571de978fae60e",
+      "file": "app/models/keyset.rb",
+      "message": "Possible SQL injection",
+      "note": "The SQL fragments are constants in the code; values from requests are bound."
+    },
+    {
+      "warning_type": "SQL Injection",
+      "fingerprint": "80b25fad653342414400ec40552500e8ad13bdef6e55567c2ccf2fe1fbc49722",
+      "file": "lib/test_mode.rb",
+      "message": "Possible SQL injection",
+      "note": "Only loaded in test mode, and the table names come from the database and are quoted."
+    }
+  ]
+}

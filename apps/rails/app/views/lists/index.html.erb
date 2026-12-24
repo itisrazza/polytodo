@@ -1,0 +1,20 @@
+<% content_for :title, "Lists" %>
+<h1>Lists</h1>
+<%= render "shared/errors", record: @list %>
+<%= form_with model: @list, class: "inline" do |form| %>
+  <%= form.label :name, "List name", class: "hidden" %>
+  <%= form.text_field :name, required: true, maxlength: 200, placeholder: "List name" %>
+  <%= form.label :colour, class: "hidden" %>
+  <%= form.color_field :colour %>
+  <%= form.button "Create list" %>
+<% end %>
+
+<% if @lists.any? %>
+  <ul class="cards">
+    <% @lists.each do |list| %>
+      <li><%= render "shared/dot", colour: list.colour %> <%= link_to list.name, list %></li>
+    <% end %>
+  </ul>
+<% else %>
+  <p class="empty">No lists yet. Create one to start adding to-dos.</p>
+<% end %>

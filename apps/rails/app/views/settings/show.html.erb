@@ -1,0 +1,35 @@
+<% content_for :title, "Settings" %>
+<h1>Settings</h1>
+<%= render "shared/errors", record: @user %>
+<%= form_with model: @user, url: settings_path, method: :patch do |form| %>
+  <%= form.label :name %>
+  <%= form.text_field :name, required: true, maxlength: 200 %>
+  <%= form.label :time_zone %>
+  <%= form.select :time_zone, time_zones | [ @user.time_zone_in_database ] %>
+  <%= form.button "Save" %>
+<% end %>
+
+<h2>API tokens</h2>
+<p>Tokens let other programs use your to-dos through the API.</p>
+<% if @secret %>
+  <div class="flash" role="status">
+    <%= label_tag "new_token", "Your new token. Copy it now: it won't be shown again." %>
+    <%= text_field_tag "new_token", @secret, readonly: true %>
+  </div>
+<% end %>
+<%= render "shared/errors", record: @token %>
+<%= form_with model: @token, url: api_tokens_path, class: "inline" do |form| %>
+  <%= form.label :name, "Token name" %>
+  <%= form.text_field :name, required: true, maxlength: 200 %>
+  <%= form.label :access %>
+  <%= form.select :access, [ [ "Read only", "read" ], [ "Read and write", "write" ] ] %>
+  <%= form.button "Create token" %>
+<% end %>
+<ul class="cards">
+  <% current_user.api_tokens.order(:created_at, :id).each do |token| %>
+    <li>
+      <span class="grow"><%= token.name %> <span class="tag"><%= token.access_read? ? "Read only" : "Read and write" %></span></span>
+      <%= button_to "Revoke", api_token_path(token), method: :delete, class: "quiet", "aria-label": "Revoke #{token.name}" %>
+    </li>
+  <% end %>
+</ul>

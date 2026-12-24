@@ -1,0 +1,59 @@
+:root {
+  --bg: light-dark(#f6f7f9, #14161a);
+  --card: light-dark(#fff, #1e2127);
+  --line: light-dark(#d9dde4, #363b45);
+  --text: light-dark(#1c2027, #e8eaee);
+  --muted: light-dark(#5b6472, #a0a8b5);
+  --accent: light-dark(#1d4ed8, #7da2ff);
+  --on-accent: light-dark(#fff, #10131a);
+  --danger: light-dark(#b42318, #ff8a7d);
+  color-scheme: light dark;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, sans-serif; }
+a { color: var(--accent); }
+h1 { font-size: 1.6rem; margin: 0 0 1rem; overflow-wrap: anywhere; }
+h2 { font-size: 1.2rem; margin-top: 2.5rem; }
+small, .empty { color: var(--muted); }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+header { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; align-items: center; justify-content: space-between; padding: .75rem 1.25rem; background: var(--card); border-bottom: 1px solid var(--line); }
+header nav { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; }
+.brand { font-weight: 700; text-decoration: none; color: inherit; }
+main { max-width: 46rem; margin: 2rem auto; padding: 0 1.25rem; }
+.narrow { max-width: 24rem; margin: 0 auto; }
+.heading { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+
+form { display: grid; grid-template-columns: minmax(0, 1fr); gap: .4rem; margin: 0; }
+form label { font-weight: 600; margin-top: .6rem; }
+input, select, textarea, button { font: inherit; color: inherit; padding: .5rem .7rem; border: 1px solid var(--line); border-radius: .5rem; background: var(--card); max-width: 100%; }
+/* Rails sets size to match maxlength, which would make long fields very wide. */
+input:is([type="text"], [type="email"], [type="password"]) { width: 100%; min-width: 0; }
+input[type="color"] { padding: .2rem; width: 3rem; height: 2.6rem; }
+button { justify-self: start; cursor: pointer; margin-top: .8rem; background: var(--accent); color: var(--on-accent); border-color: transparent; font-weight: 600; }
+button.quiet { background: none; color: var(--accent); border-color: var(--line); font-weight: 400; }
+button.danger { background: none; color: var(--danger); border-color: var(--danger); }
+form.button_to button { margin: 0; padding: .3rem .7rem; }
+
+form.inline { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-bottom: 1.25rem; }
+form.inline :is(label, button) { margin: 0; }
+form.inline input[type="text"] { flex: 1 1 12rem; width: auto; }
+form.filters { font-size: .9rem; }
+
+.cards { list-style: none; margin: 1.25rem 0; padding: 0; display: grid; gap: .5rem; }
+.cards li { display: flex; gap: .75rem; align-items: center; padding: .7rem 1rem; background: var(--card); border: 1px solid var(--line); border-radius: .6rem; overflow-wrap: anywhere; }
+.grow { flex: 1; min-width: 0; }
+.finished a { color: var(--muted); text-decoration: line-through; }
+.check { width: 1.7rem; height: 1.7rem; line-height: 1; padding: 0 !important; border: 2px solid var(--accent); background: none; color: var(--accent); border-radius: 50%; }
+.dot { width: .8rem; height: .8rem; flex: none; }
+
+.tag { display: inline-block; font-size: .8rem; padding: 0 .5rem; border: 1px solid var(--line); border-radius: 1rem; color: var(--muted); }
+.tag.high, .tag.overdue { color: var(--danger); border-color: var(--danger); }
+
+.flash { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; margin-bottom: 1.25rem; padding: .7rem 1rem; border: 1px solid var(--accent); border-radius: .6rem; background: var(--card); }
+.flash.error { border-color: var(--danger); color: var(--danger); }
+.flash ul { margin: 0; padding-left: 1.2rem; }
+.flash input { flex: 1 1 100%; font-family: ui-monospace, monospace; }
+.hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

@@ -4,6 +4,7 @@
 
 - Configuration comes from environment variables. The app refuses to start if something
   required is missing.
+- `GET /health/live` and `/health/ready` need no sign-in.
 - `docker compose up` in an app's directory starts it with everything it needs.
 - At least two web instances and two workers must be able to run together.
 - `GET /health/live` says the process is up. `GET /health/ready` also checks what it
@@ -24,11 +25,11 @@ Conformance never touches the database, so it needs a few hooks. With
 
 | Endpoint | Does |
 |---|---|
-| `POST /__test__/reset` | Deletes all data |
-| `POST /__test__/clock` | Sets the time used for all application logic, or `null` for real time |
+| `POST /__test__/reset` | Deletes all data and returns the clock to real time |
+| `POST /__test__/clock` | Takes `{"now": …}`: an instant that application logic then sees as the fixed current time, or `null` for real time |
 | `POST /__test__/jobs/{name}` | Runs `recommendations`, `reminders` or `sweep`, returning when done |
 
-Without the variable these routes must not exist. The app must refuse to start if it is
+They return `204`. Without the variable these routes must not exist. The app must refuse to start if it is
 set together with a production configuration. Email goes to a local SMTP catcher that
 the tests read.
 

@@ -44,6 +44,8 @@ Instants are UTC with millisecond precision.
 - A date-only todo is overdue once that date has ended in the *viewing user's* zone.
 - A date-time keeps its wall-clock time and zone, so daylight saving changes don't
   shift it. Storing only a UTC instant is not enough.
+- A local time that daylight saving skips means that much later; one that happens twice
+  means the first.
 - When a member leaves or is removed, their todos in that list become unassigned. This
   may take up to 5 seconds.
 
@@ -70,7 +72,8 @@ view, search, recommendation and CalDAV listing at once.
 - Items can be listed in a trash view and restored for **30 days**, then are purged by
   the [sweeper](jobs.md#sweeping).
 - Deleting a list hides its todos without marking each one. Restoring it brings back
-  only the todos that weren't deleted individually.
+  only the todos that weren't deleted individually. A todo can't be restored while its
+  list is deleted.
 - Purging is permanent, and includes attachments and activity.
 
 ## Activity

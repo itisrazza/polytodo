@@ -1,0 +1,18 @@
+<% content_for :title, "Trash" %>
+<h1>Trash</h1>
+<% if @items.any? %>
+  <ul class="cards">
+    <% @items.each do |item| %>
+      <% list = item.is_a?(List) %>
+      <% title = list ? item.name : item.title %>
+      <li>
+        <span class="grow"><%= title %> <span class="tag"><%= list ? "List" : "To-do" %></span>
+          <small>Deleted for good on <%= item.purge_at.in_time_zone(current_user.time_zone).strftime("%-d %b %Y") %></small></span>
+        <%= button_to "Restore", (list ? restore_list_path(item) : restore_todo_path(item)), class: "quiet", "aria-label": "Restore #{title}" %>
+      </li>
+    <% end %>
+  </ul>
+  <%= link_to "Next page", trash_path(cursor: @next_cursor) if @next_cursor %>
+<% else %>
+  <p class="empty">Nothing in the trash. Deleted items stay here for 30 days.</p>
+<% end %>

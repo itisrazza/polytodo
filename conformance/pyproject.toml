@@ -1,0 +1,23 @@
+[project]
+name = "polytodo-conformance"
+version = "0"
+requires-python = ">=3.12"
+dependencies = [
+  "httpx",
+  "jsonschema",
+  "playwright",
+  "pytest",
+  "pytest-xdist",
+  "pyyaml",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--strict-markers"
+markers = [
+  "clock: changes the app's clock, so it can't run alongside other tests",
+  "browser: drives a real browser",
+]
