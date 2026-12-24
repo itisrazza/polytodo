@@ -11,9 +11,9 @@
 }
 
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, sans-serif; }
+body { overflow-wrap: anywhere; margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, sans-serif; }
 a { color: var(--accent); }
-h1 { font-size: 1.6rem; margin: 0 0 1rem; overflow-wrap: anywhere; }
+h1 { font-size: 1.6rem; margin: 0 0 1rem; }
 h2 { font-size: 1.2rem; margin-top: 2.5rem; }
 small, .empty { color: var(--muted); }
 hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
@@ -43,7 +43,7 @@ form.inline input[type="text"] { flex: 1 1 12rem; width: auto; }
 form.filters { font-size: .9rem; }
 
 .cards { list-style: none; margin: 1.25rem 0; padding: 0; display: grid; gap: .5rem; }
-.cards li { display: flex; gap: .75rem; align-items: center; padding: .7rem 1rem; background: var(--card); border: 1px solid var(--line); border-radius: .6rem; overflow-wrap: anywhere; }
+.cards li { display: flex; gap: .75rem; align-items: center; padding: .7rem 1rem; background: var(--card); border: 1px solid var(--line); border-radius: .6rem; }
 .grow { flex: 1; min-width: 0; }
 .finished a { color: var(--muted); text-decoration: line-through; }
 .check { width: 1.7rem; height: 1.7rem; line-height: 1; padding: 0 !important; border: 2px solid var(--accent); background: none; color: var(--accent); border-radius: 50%; }

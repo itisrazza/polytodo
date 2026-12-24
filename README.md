@@ -40,7 +40,7 @@ and it has no built-in job runner, so CalDAV and background work need something 
 
 Later candidates: Phoenix, Django and Spring Boot.
 
-So far there is [`rails`](apps/rails/), covering tier 1.
+So far there is [`rails`](apps/rails/), covering every tier and the optional AI features.
 
 ## Comparing fairly
 
