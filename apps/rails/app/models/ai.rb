@@ -14,7 +14,13 @@ module Ai
     # Returns the reply, and yields its pieces as they come. The data is kept apart from the
     # instructions because other people may have written it. The model has no tools, so the
     # most it can do is reply badly.
-    def reply(user, task, instructions:, data:, schema: nil)
+    def reply(user, task, instructions:, data:, schema: nil, &)
+      Telemetry.in_span("ai #{task}", kind: :client) { |span| ask(user, task, span, instructions:, data:, schema:, &) }
+    end
+
+    private
+
+    def ask(user, task, span, instructions:, data:, schema:)
       started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
       outcome = "error"
       raise Failed, outcome = "limit" unless AiUsage.claim(user)
@@ -41,10 +47,8 @@ module Ai
       raise Failed, outcome
     ensure
       stream&.close
-      record(task, outcome, message&.usage, started)
+      record(span, task, outcome, message&.usage, started)
     end
-
-    private
 
     # A retry would take longer than anyone waits.
     def client
@@ -52,9 +56,14 @@ module Ai
                                         timeout: TIMEOUT, max_retries: 0, open_telemetry: false)
     end
 
-    def record(task, outcome, usage, started)
-      milliseconds = ((Process.clock_gettime(Process::CLOCK_MONOTONIC) - started) * 1000).round
-      Rails.logger.info("AI #{task}: #{outcome} in #{milliseconds}ms, #{usage&.input_tokens.to_i} tokens in, #{usage&.output_tokens.to_i} out")
+    def record(span, task, outcome, usage, started)
+      seconds = Process.clock_gettime(Process::CLOCK_MONOTONIC) - started
+      tokens = { "input" => usage&.input_tokens.to_i, "output" => usage&.output_tokens.to_i }
+      attributes = { "ai.task" => task, "ai.outcome" => outcome }
+      span.add_attributes(attributes.merge(tokens.transform_keys { |type| "gen_ai.usage.#{type}_tokens" }))
+      Telemetry.measure("ai.duration", seconds, attributes)
+      tokens.each { |type, count| Telemetry.measure("ai.tokens", count, { **attributes, "gen_ai.token.type" => type }, unit: "{token}") }
+      Rails.logger.info({ message: "ai", task:, outcome:, duration_ms: (seconds * 1000).round, input_tokens: tokens["input"], output_tokens: tokens["output"] })
     end
   end
 end

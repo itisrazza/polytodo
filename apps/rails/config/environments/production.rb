@@ -1,4 +1,5 @@
 require "active_support/core_ext/integer/time"
+require "telemetry"
 
 Rails.application.configure do
   # Settings specified here will take precedence over those in config/application.rb.
@@ -31,9 +32,16 @@ Rails.application.configure do
   # Skip http-to-https redirect for the health checks.
   config.ssl_options = { redirect: { exclude: ->(request) { request.path.start_with?("/health/") } } }
 
-  # Log to STDOUT with the current request id as a default log tag.
-  config.log_tags = [ :request_id ]
-  config.logger   = ActiveSupport::TaggedLogging.logger(STDOUT)
+  # Log to STDOUT as JSON. Rails' own lines have addresses in them, of requests and of people,
+  # so they make way for those in lib/telemetry.rb.
+  config.logger = Logger.new(STDOUT).tap { |logger| logger.formatter = Telemetry::JsonFormatter.new }
+  config.middleware.delete Rails::Rack::Logger
+  config.after_initialize do
+    %i[action_controller action_view active_job action_mailer].each do |part|
+      require "#{part}/log_subscriber"
+      "#{part}/log_subscriber".camelize.constantize.detach_from(part)
+    end
+  end
 
   # Change to "debug" to log everything (including potentially personally-identifiable information!).
   config.log_level = ENV.fetch("RAILS_LOG_LEVEL", "info")

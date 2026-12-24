@@ -10,6 +10,6 @@ class Activity < ApplicationRecord
   # until that commits.
   def self.record!(list_id:, seq:, action:, subject_id:, version: nil, fields: [])
     create!(list_id:, seq:, action:, subject_id:, version:, fields:, actor: Current.user, source: Current.source)
-    connection.exec_query("SELECT pg_notify($1, $2)", "Notify", [ CHANNEL, list_id ])
+    connection.exec_query("SELECT pg_notify($1, $2)::text", "Notify", [ CHANNEL, list_id ])
   end
 end

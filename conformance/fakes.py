@@ -4,12 +4,15 @@ SMTP on port 1025. HTTP on port 8025:
   GET /mail?to=ADDRESS   messages received for an address, oldest first
   /ai                    an AI provider with Anthropic's Messages API, which does as the prompt says:
                          see `reply`. GET /ai/requests?containing=TEXT returns what it was sent
+  /otlp                  an OpenTelemetry collector. GET /otlp/spans?trace=ID returns a trace's spans, and
+                         GET /otlp/metrics the names of the metrics received
   /oidc                  an OpenID Connect provider that lets people be whoever they say
 """
 
 import base64
 import email
 import email.policy
+import gzip
 import hashlib
 import html
 import json
@@ -22,12 +25,16 @@ from urllib.parse import parse_qs, urlencode, urlsplit
 import jwt
 from aiosmtpd.controller import Controller
 from cryptography.hazmat.primitives.asymmetric import rsa
+from opentelemetry.proto.collector.metrics.v1.metrics_service_pb2 import ExportMetricsServiceRequest
+from opentelemetry.proto.collector.trace.v1.trace_service_pb2 import ExportTraceServiceRequest
 
 ISSUER = "http://localhost:8025/oidc"
 CLIENT = "Basic " + base64.b64encode(b"polytodo:oidc-secret").decode()
 
 messages = []
 prompts = []
+spans = []
+metrics = set()
 codes = {}
 key, other_key = (rsa.generate_private_key(public_exponent=65537, key_size=2048) for _ in range(2))
 key_id = secrets.token_hex(8)
@@ -49,6 +56,10 @@ class Http(BaseHTTPRequestHandler):
             return self.json([m for m in list(messages) if query["to"] in m["to"]])
         if url.path == "/ai/requests":
             return self.json([p for p in list(prompts) if query["containing"] in json.dumps(p)])
+        if url.path == "/otlp/spans":
+            return self.json([span for span in list(spans) if span["trace"] == query["trace"]])
+        if url.path == "/otlp/metrics":
+            return self.json(sorted(metrics))
         if url.path == "/oidc/.well-known/openid-configuration":
             names = {"authorization_endpoint": "authorize", "token_endpoint": "token", "jwks_uri": "jwks"}
             return self.json({"issuer": ISSUER} | {name: f"{ISSUER}/{path}" for name, path in names.items()})
@@ -63,7 +74,10 @@ class Http(BaseHTTPRequestHandler):
         self.send_error(404)
 
     def do_POST(self):
-        body = self.rfile.read(int(self.headers["Content-Length"])).decode()
+        body = self.rfile.read(int(self.headers["Content-Length"]))
+        if self.path.startswith("/otlp/"):
+            return self.collect(body)
+        body = body.decode()
         if self.path == "/ai/v1/messages":
             return self.reply(json.loads(body))
         form = {name: values[0] for name, values in parse_qs(body).items()}
@@ -104,6 +118,20 @@ class Http(BaseHTTPRequestHandler):
         else:
             token = jwt.encode(claims, key if signed == "properly" else other_key, algorithm="RS256", headers=headers)
         self.json({"access_token": secrets.token_urlsafe(), "token_type": "Bearer", "id_token": token})
+
+    def collect(self, body):
+        if self.headers["Content-Encoding"] == "gzip":
+            body = gzip.decompress(body)
+        if self.path == "/otlp/v1/traces":
+            for resource in ExportTraceServiceRequest.FromString(body).resource_spans:
+                for scope in resource.scope_spans:
+                    for span in scope.spans:
+                        ids = {"trace": span.trace_id.hex(), "id": span.span_id.hex(), "parent": span.parent_span_id.hex()}
+                        spans.append({**ids, "name": span.name, "kind": span.kind, "all": str(span)})
+        else:
+            for resource in ExportMetricsServiceRequest.FromString(body).resource_metrics:
+                metrics.update(metric.name for scope in resource.scope_metrics for metric in scope.metrics)
+        self.respond(200, "application/x-protobuf", b"")
 
     def reply(self, prompt):
         """Finds "fake:" in the prompt, followed by JSON in base64url with any of:

@@ -58,3 +58,13 @@ group :development do
   # Use console on exceptions pages [https://github.com/rails/web-console]
   gem "web-console"
 end
+
+# Telemetry, sent only if there's somewhere to send it
+gem "opentelemetry-sdk"
+gem "opentelemetry-exporter-otlp"
+gem "opentelemetry-metrics-sdk"
+gem "opentelemetry-exporter-otlp-metrics"
+gem "opentelemetry-instrumentation-rack"
+gem "opentelemetry-instrumentation-action_pack"
+gem "opentelemetry-instrumentation-active_job"
+gem "opentelemetry-instrumentation-pg"

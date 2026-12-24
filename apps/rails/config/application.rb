@@ -26,8 +26,8 @@ module Polytodo
     # Please, add to the `ignore` list any other `lib` subdirectories that do
     # not contain `.rb` files, or that should not be reloaded or eager loaded.
     # Common ones are `templates`, `generators`, or `middleware`, for example.
-    # lib/test_mode.rb is only loaded in test mode, by its initializer.
-    config.autoload_lib(ignore: %w[assets test_mode.rb])
+    # These are loaded by their initializers, the first only in test mode.
+    config.autoload_lib(ignore: %w[assets test_mode.rb telemetry.rb])
 
     # Configuration for the application, engines, and railties goes here.
     #
