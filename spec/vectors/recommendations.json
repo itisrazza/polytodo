@@ -1,0 +1,576 @@
+{
+  "description": "Inputs and expected results for the scoring rules in spec/jobs.md. IDs are labels: map them to the IDs an implementation assigns.",
+  "cases": [
+    {
+      "name": "deadline bands",
+      "now": "2026-03-10T17:00:00Z",
+      "time_zone": "UTC",
+      "todos": [
+        {
+          "id": "overdue-1",
+          "title": "overdue-1",
+          "status": "open",
+          "priority": "none",
+          "due": {
+            "date": "2026-03-09"
+          },
+          "created_at": "2026-03-10T08:00:00Z",
+          "assignee": "me",
+          "my_role": "owner",
+          "deleted": false
+        },
+        {
+          "id": "today",
+          "title": "today",
+          "status": "open",
+          "priority": "none",
+          "due": {
+            "date": "2026-03-10"
+          },
+          "created_at": "2026-03-10T08:00:00Z",
+          "assignee": "me",
+          "my_role": "owner",
+          "deleted": false
+        },
+        {
+          "id": "in-1",
+          "title": "in-1",
+          "status": "open",
+          "priority": "none",
+          "due": {
+            "date": "2026-03-11"
+          },
+          "created_at": "2026-03-10T08:00:00Z",
+          "assignee": "me",
+          "my_role": "owner",
+          "deleted": false
+        },
+        {
+          "id": "in-3",
+          "title": "in-3",
+          "status": "open",
+          "priority": "none",
+          "due": {
+            "date": "2026-03-13"
+          },
+          "created_at": "2026-03-10T08:00:00Z",
+          "assignee": "me",
+          "my_role": "owner",
+          "deleted": false
+        },
+        {
+          "id": "in-7",
+          "title": "in-7",
+          "status": "open",
+          "priority": "none",
+          "due": {
+            "date": "2026-03-17"
+          },
+          "created_at": "2026-03-10T08:00:00Z",
+          "assignee": "me",
+          "my_role": "owner",
+          "deleted": false
+        },
+        {
+          "id": "in-8",
+          "title": "in-8",
+          "status": "open",
+          "priority": "none",
+          "due": {
+            "date": "2026-03-18"
+          },
+          "created_at": "2026-03-10T08:00:00Z",
+          "assignee": "me",
+          "my_role": "owner",
+          "deleted": false
+        }
+      ],
+      "expected": [
+        {
+          "id": "overdue-1",
+          "score": 52,
+          "reasons": [
+            "overdue"
+          ]
+        },
+        {
+          "id": "today",
+          "score": 50,
+          "reasons": [
+            "due_today"
+          ]
+        },
+        {
+          "id": "in-1",
+          "score": 35,
+          "reasons": [
+            "due_soon"
+          ]
+        },
+        {
+          "id": "in-3",
+          "score": 25,
+          "reasons": [
+            "due_soon"
+          ]
+        },
+        {
+          "id": "in-7",
+          "score": 10,
+          "reasons": [
+            "due_soon"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "overdue and age points are capped",
+      "now": "2026-03-10T17:00:00Z",
+      "time_zone": "UTC",
+      "todos": [
+        {
+          "id": "overdue-10",
+          "title": "overdue-10",
+          "status": "open",
+          "priority": "none",
+          "due": {
+            "date": "2026-02-28"
+          },
+          "created_at": "2026-03-10T08:00:00Z",
+          "assignee": "me",
+          "my_role": "owner",
+          "deleted": false
+        },
+        {
+          "id": "overdue-60",
+          "title": "overdue-60",
+          "status": "open",
+          "priority": "none",
+          "due": {
+            "date": "2026-01-09"
+          },
+          "created_at": "2026-03-10T08:00:00Z",
+          "assignee": "me",
+          "my_role": "owner",
+          "deleted": false
+        },
+        {
+          "id": "ancient",
+          "title": "ancient",
+          "status": "open",
+          "priority": "none",
+          "due": null,
+          "created_at": "2020-01-01T00:00:00Z",
+          "assignee": "me",
+          "my_role": "owner",
+          "deleted": false
+        },
+        {
+          "id": "13-days-old",
+          "title": "13-days-old",
+          "status": "open",
+          "priority": "none",
+          "due": null,
+          "created_at": "2026-02-25T00:00:00Z",
+          "assignee": "me",
+          "my_role": "owner",
+          "deleted": false
+        }
+      ],
+      "expected": [
+        {
+          "id": "overdue-60",
+          "score": 70,
+          "reasons": [
+            "overdue"
+          ]
+        },
+        {
+          "id": "overdue-10",
+          "score": 70,
+          "reasons": [
+            "overdue"
+          ]
+        },
+        {
+          "id": "ancient",
+          "score": 10,
+          "reasons": [
+            "age"
+          ]
+        },
+        {
+          "id": "13-days-old",
+          "score": 1,
+          "reasons": [
+            "age"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "priority and progress add up",
+      "now": "2026-03-10T17:00:00Z",
+      "time_zone": "UTC",
+      "todos": [
+        {
+          "id": "high",
+          "title": "high",
+          "status": "open",
+          "priority": "high",
+          "due": null,
+          "created_at": "2026-03-10T08:00:00Z",
+          "assignee": "me",
+          "my_role": "owner",
+          "deleted": false
+        },
+        {
+          "id": "medium-started",
+          "title": "medium-started",
+          "status": "in_progress",
+          "priority": "medium",
+          "due": null,
+          "created_at": "2026-03-10T08:00:00Z",
+          "assignee": "me",
+          "my_role": "owner",
+          "deleted": false
+        },
+        {
+          "id": "low-tomorrow",
+          "title": "low-tomorrow",
+          "status": "open",
+          "priority": "low",
+          "due": {
+            "date": "2026-03-11"
+          },
+          "created_at": "2026-03-10T08:00:00Z",
+          "assignee": "me",
+          "my_role": "owner",
+          "deleted": false
+        },
+        {
+          "id": "nothing",
+          "title": "nothing",
+          "status": "open",
+          "priority": "none",
+          "due": null,
+          "created_at": "2026-03-10T08:00:00Z",
+          "assignee": "me",
+          "my_role": "owner",
+          "deleted": false
+        }
+      ],
+      "expected": [
+        {
+          "id": "low-tomorrow",
+          "score": 40,
+          "reasons": [
+            "due_soon",
+            "priority"
+          ]
+        },
+        {
+          "id": "high",
+          "score": 30,
+          "reasons": [
+            "priority"
+          ]
+        },
+        {
+          "id": "medium-started",
+          "score": 25,
+          "reasons": [
+            "priority",
+            "in_progress"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "today depends on the user's zone",
+      "now": "2026-03-10T17:00:00Z",
+      "time_zone": "Pacific/Auckland",
+      "todos": [
+        {
+          "id": "tenth",
+          "title": "tenth",
+          "status": "open",
+          "priority": "none",
+          "due": {
+            "date": "2026-03-10"
+          },
+          "created_at": "2026-03-10T08:00:00Z",
+          "assignee": "me",
+          "my_role": "owner",
+          "deleted": false
+        },
+        {
+          "id": "eleventh",
+          "title": "eleventh",
+          "status": "open",
+          "priority": "none",
+          "due": {
+            "date": "2026-03-11"
+          },
+          "created_at": "2026-03-10T08:00:00Z",
+          "assignee": "me",
+          "my_role": "owner",
+          "deleted": false
+        },
+        {
+          "id": "new-york-evening",
+          "title": "new-york-evening",
+          "status": "open",
+          "priority": "none",
+          "due": {
+            "local": "2026-03-10T20:00:00",
+            "time_zone": "America/New_York"
+          },
+          "created_at": "2026-03-10T08:00:00Z",
+          "assignee": "me",
+          "my_role": "owner",
+          "deleted": false
+        }
+      ],
+      "expected": [
+        {
+          "id": "tenth",
+          "score": 52,
+          "reasons": [
+            "overdue"
+          ]
+        },
+        {
+          "id": "new-york-evening",
+          "score": 50,
+          "reasons": [
+            "due_today"
+          ]
+        },
+        {
+          "id": "eleventh",
+          "score": 50,
+          "reasons": [
+            "due_today"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "only eligible todos",
+      "now": "2026-03-10T17:00:00Z",
+      "time_zone": "UTC",
+      "todos": [
+        {
+          "id": "mine",
+          "title": "mine",
+          "status": "open",
+          "priority": "low",
+          "due": null,
+          "created_at": "2026-03-10T08:00:00Z",
+          "assignee": "me",
+          "my_role": "viewer",
+          "deleted": false
+        },
+        {
+          "id": "unassigned-owned",
+          "title": "unassigned-owned",
+          "status": "open",
+          "priority": "low",
+          "due": null,
+          "created_at": "2026-03-10T08:00:00Z",
+          "assignee": null,
+          "my_role": "owner",
+          "deleted": false
+        },
+        {
+          "id": "unassigned-shared",
+          "title": "unassigned-shared",
+          "status": "open",
+          "priority": "high",
+          "due": null,
+          "created_at": "2026-03-10T08:00:00Z",
+          "assignee": null,
+          "my_role": "editor",
+          "deleted": false
+        },
+        {
+          "id": "someone-elses",
+          "title": "someone-elses",
+          "status": "open",
+          "priority": "high",
+          "due": null,
+          "created_at": "2026-03-10T08:00:00Z",
+          "assignee": "other",
+          "my_role": "owner",
+          "deleted": false
+        },
+        {
+          "id": "done",
+          "title": "done",
+          "status": "done",
+          "priority": "high",
+          "due": null,
+          "created_at": "2026-03-10T08:00:00Z",
+          "assignee": "me",
+          "my_role": "owner",
+          "deleted": false
+        },
+        {
+          "id": "cancelled",
+          "title": "cancelled",
+          "status": "cancelled",
+          "priority": "high",
+          "due": null,
+          "created_at": "2026-03-10T08:00:00Z",
+          "assignee": "me",
+          "my_role": "owner",
+          "deleted": false
+        },
+        {
+          "id": "deleted",
+          "title": "deleted",
+          "status": "open",
+          "priority": "high",
+          "due": null,
+          "created_at": "2026-03-10T08:00:00Z",
+          "assignee": "me",
+          "my_role": "owner",
+          "deleted": true
+        }
+      ],
+      "expected": [
+        {
+          "id": "mine",
+          "score": 5,
+          "reasons": [
+            "priority"
+          ]
+        },
+        {
+          "id": "unassigned-owned",
+          "score": 5,
+          "reasons": [
+            "priority"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tie-breaks and the limit of five",
+      "now": "2026-03-10T17:00:00Z",
+      "time_zone": "UTC",
+      "todos": [
+        {
+          "id": "f",
+          "title": "beta",
+          "status": "open",
+          "priority": "high",
+          "due": null,
+          "created_at": "2026-03-10T08:00:00Z",
+          "assignee": "me",
+          "my_role": "owner",
+          "deleted": false
+        },
+        {
+          "id": "e",
+          "title": "alpha",
+          "status": "open",
+          "priority": "high",
+          "due": null,
+          "created_at": "2026-03-10T08:00:00Z",
+          "assignee": "me",
+          "my_role": "owner",
+          "deleted": false
+        },
+        {
+          "id": "d",
+          "title": "Zulu",
+          "status": "open",
+          "priority": "high",
+          "due": null,
+          "created_at": "2026-03-10T08:00:00Z",
+          "assignee": "me",
+          "my_role": "owner",
+          "deleted": false
+        },
+        {
+          "id": "c",
+          "title": "c",
+          "status": "open",
+          "priority": "high",
+          "due": null,
+          "created_at": "2026-03-09T08:00:00Z",
+          "assignee": "me",
+          "my_role": "owner",
+          "deleted": false
+        },
+        {
+          "id": "b",
+          "title": "b",
+          "status": "open",
+          "priority": "low",
+          "due": {
+            "date": "2026-03-13"
+          },
+          "created_at": "2026-03-10T08:00:00Z",
+          "assignee": "me",
+          "my_role": "owner",
+          "deleted": false
+        },
+        {
+          "id": "a",
+          "title": "a",
+          "status": "open",
+          "priority": "low",
+          "due": {
+            "date": "2026-03-12"
+          },
+          "created_at": "2026-03-10T08:00:00Z",
+          "assignee": "me",
+          "my_role": "owner",
+          "deleted": false
+        }
+      ],
+      "expected": [
+        {
+          "id": "a",
+          "score": 30,
+          "reasons": [
+            "due_soon",
+            "priority"
+          ]
+        },
+        {
+          "id": "b",
+          "score": 30,
+          "reasons": [
+            "due_soon",
+            "priority"
+          ]
+        },
+        {
+          "id": "c",
+          "score": 30,
+          "reasons": [
+            "priority"
+          ]
+        },
+        {
+          "id": "d",
+          "score": 30,
+          "reasons": [
+            "priority"
+          ]
+        },
+        {
+          "id": "e",
+          "score": 30,
+          "reasons": [
+            "priority"
+          ]
+        }
+      ]
+    }
+  ]
+}
