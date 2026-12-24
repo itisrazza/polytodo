@@ -11,10 +11,17 @@ class Sweeper
   def sweep
     purge_lists
     purge_todos
+    purge_unused_files
     EXPIRED.each { |model, lifetime| model.where(created_at: ..lifetime.ago).in_batches(of: BATCH).delete_all }
   end
 
   private
+
+  # Files that were uploaded, but never attached to a to-do. One whose deletion was missed
+  # ends up here too.
+  def purge_unused_files
+    ActiveStorage::Blob.unattached.where(created_at: ..24.hours.ago).find_each(&:purge)
+  end
 
   def expired(scope) = scope.where(deleted_at: ..SoftDeletable::RETENTION.ago)
 
@@ -43,6 +50,7 @@ class Sweeper
 
   def purge(todos)
     ids = todos.ids
+    Attachment.where(todo_id: ids).find_each(&:destroy!)
     Activity.where(subject_id: ids).delete_all
     Todo.where(id: ids).delete_all
   end

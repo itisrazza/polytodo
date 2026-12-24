@@ -1,0 +1,7 @@
+<% content_for :title, "Link account" %>
+<div class="narrow">
+  <h1>Link account</h1>
+  <p>Anyone who can sign in to <%= Oidc.name %> as <strong><%= @pending["email"] %></strong> will be able to use this account, <strong><%= current_user.email %></strong>.</p>
+  <%= button_to "Link account", oidc_link_path %>
+  <p><%= link_to "Cancel", settings_path %></p>
+</div>

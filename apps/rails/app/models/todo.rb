@@ -5,6 +5,7 @@ class Todo < ApplicationRecord
   self.locking_column = :version
 
   belongs_to :list
+  has_many :attachments
   belongs_to :assignee, class_name: "User", optional: true
 
   enum :status, { open: "open", in_progress: "in_progress", done: "done", cancelled: "cancelled" },

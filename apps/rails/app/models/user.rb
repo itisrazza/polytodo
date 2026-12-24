@@ -4,6 +4,8 @@ class User < ApplicationRecord
   has_many :sessions
   has_many :api_tokens
   has_many :app_passwords
+  has_many :passkeys
+  has_many :identities
   has_many :memberships
   has_many :lists, through: :memberships
 
@@ -32,6 +34,10 @@ class User < ApplicationRecord
 
   def todo!(id, ability = :read)
     Todo.live.where(list_id: lists.live.select(:id)).find(id).tap { |todo| todo.list.authorize!(self, ability) }
+  end
+
+  def attachment!(id, ability = :read)
+    Attachment.with_attached_file.find(id).tap { |attachment| todo!(attachment.todo_id, ability) }
   end
 
   def restorable_list!(id) = lists.retained.find(id).authorize!(self, :manage)

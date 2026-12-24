@@ -3,6 +3,7 @@
 /config/*.key
 /log/*
 /tmp/*
+/storage/
 !/log/.keep
 !/tmp/.keep
 /public/assets

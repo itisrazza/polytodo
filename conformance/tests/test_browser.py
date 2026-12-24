@@ -1,60 +1,15 @@
 """The HTML UI, through a real browser. Names come from spec/ui.md."""
 
-import os
 import re
 
 import httpx
 import pytest
-from playwright.sync_api import expect, sync_playwright
+from playwright.sync_api import expect
 
-from client import PASSWORD, sign_up, unique_email
+from client import PASSWORD, unique_email
+from conftest import button, sign_in
 
 pytestmark = pytest.mark.browser
-
-
-@pytest.fixture(scope="module")
-def browser():
-    with sync_playwright() as playwright:
-        browser = playwright.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH"))
-        yield browser
-        browser.close()
-
-
-@pytest.fixture(params=[True, False], ids=["js", "no-js"])
-def page(request, browser, base_url):
-    context = browser.new_context(base_url=base_url, java_script_enabled=request.param)
-    context.set_default_timeout(10_000)
-    page = context.new_page()
-    problems = []
-    page.on("console", lambda message: message.type == "error" and problems.append(message.text))
-    page.on("pageerror", lambda error: problems.append(str(error)))
-    yield page
-    context.close()
-    # Browsers log failed form submissions, which some tests cause on purpose.
-    assert [p for p in problems if "Failed to load resource" not in p] == []
-
-
-@pytest.fixture
-def user(base_url):
-    return sign_up(base_url)
-
-
-def button(page, name):
-    return page.get_by_role("button", name=name, exact=True)
-
-
-def sign_in(page, email, password=PASSWORD):
-    page.get_by_label("Email").fill(email)
-    page.get_by_label("Password").fill(password)
-    button(page, "Sign in").click()
-
-
-@pytest.fixture
-def signed_in(page, user):
-    page.goto("/sign-in")
-    sign_in(page, user.user["email"])
-    expect(page.get_by_role("heading", name="Lists")).to_be_visible()
-    return page
 
 
 def test_from_sign_up_to_sign_out(page):
@@ -175,6 +130,31 @@ def test_recommendations(signed_in, user):
     expect(signed_in.get_by_role("heading", name="Today", exact=True)).to_be_visible()
     signed_in.get_by_role("link", name="Pay rent", exact=True).click()
     expect(signed_in.get_by_label("Title")).to_have_value("Pay rent")
+
+
+def test_attaching_a_file(signed_in, user):
+    page = signed_in
+    user.todo(user.list("Home"), "Trip")
+    page.reload()
+    page.get_by_role("link", name="Home", exact=True).click()
+    page.get_by_role("link", name="Trip", exact=True).click()
+    page.get_by_label("File", exact=True).set_input_files({"name": "ticket.txt", "mimeType": "text/plain", "buffer": b"seat %00 12"})
+    button(page, "Attach").click()
+    with page.expect_download() as download:
+        page.get_by_role("link", name="ticket.txt", exact=True).click()
+    assert download.value.path().read_bytes() == b"seat %00 12"
+    button(page, "Delete ticket.txt").click()
+    expect(page.get_by_role("link", name="ticket.txt", exact=True)).to_have_count(0)
+
+
+def test_searching(signed_in, user):
+    page = signed_in
+    user.todo(user.list("Home"), "Water the plants")
+    page.get_by_role("link", name="Search", exact=True).click()
+    page.get_by_label("Words to find").fill("plants")
+    button(page, "Search").click()
+    page.get_by_role("link", name="Water the plants", exact=True).click()
+    expect(page.get_by_label("Title")).to_have_value("Water the plants")
 
 
 def test_repeating_todo(signed_in, user):

@@ -91,4 +91,8 @@ todos, adds one for each. Changes made through CalDAV or MCP are logged too, wit
 
 Up to 10 files per todo, 25 MB each. Files must be streamed rather than held in memory,
 kept in S3-compatible storage, and served only to list members. Downloads must use
-`Content-Disposition: attachment`.
+`Content-Disposition: attachment` and `X-Content-Type-Options: nosniff`.
+
+Attaching and deleting files needs the same role as editing the todo, and is logged with
+the todo as its subject. It doesn't change the todo's version. Files aren't in the trash,
+but a deleted todo keeps its files until it is purged.

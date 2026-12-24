@@ -24,6 +24,13 @@ gem "tzinfo-data"
 # Background jobs, kept in Postgres
 gem "solid_queue"
 
+# Attachments, in anything that speaks S3's protocol
+gem "aws-sdk-s3", require: false
+
+# Passkeys, and the tokens of OpenID Connect providers
+gem "webauthn"
+gem "jwt"
+
 # Reduces boot times through caching; required in config/boot.rb
 gem "bootsnap", require: false
 

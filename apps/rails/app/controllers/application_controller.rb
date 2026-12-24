@@ -15,8 +15,9 @@ class ApplicationController < ActionController::Base
 
   private
 
-  # Postgres can't store them, and no browser sends them.
+  # Postgres can't store them, and no browser sends them. Uploads can hold anything, and are
+  # too large to read here.
   def refuse_null_bytes
-    head :bad_request if request.query_string.include?("%00") || request.raw_post.include?("%00")
+    head :bad_request if request.query_string.include?("%00") || (!request.media_type.eql?("multipart/form-data") && request.raw_post.include?("%00"))
   end
 end

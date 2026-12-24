@@ -15,7 +15,11 @@ Three kinds of credential, each for a different client:
 - **Passkeys** (tier 5): WebAuthn, as an alternative to the password.
 - **OIDC** (tier 5): authorization code flow with PKCE against a configurable issuer.
   Link to an existing account only when the provider says the email is verified *and*
-  the user confirms while signed in to that account.
+  the user confirms while signed in to that account. Otherwise a new account is made.
+  Such an account has no password.
+
+The tests give the app an issuer at `http://localhost:8025/oidc`, with the client ID
+`polytodo`, the secret `oidc-secret` and the provider name **Example**.
 
 ## Rules
 

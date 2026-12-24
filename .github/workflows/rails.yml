@@ -29,6 +29,10 @@ jobs:
         options: --health-cmd pg_isready --health-interval 2s --health-retries 20
     env:
       DATABASE_URL: postgres://postgres:postgres@localhost/polytodo_conformance
+      S3_BUCKET: polytodo
+      S3_ENDPOINT: http://localhost:8333
+      S3_ACCESS_KEY_ID: polytodo
+      S3_SECRET_ACCESS_KEY: polytodo-secret
     steps:
       - uses: actions/checkout@v4
       - uses: ruby/setup-ruby@v1
@@ -36,6 +40,11 @@ jobs:
       - uses: astral-sh/setup-uv@v6
       - run: uv run playwright install --with-deps chromium
         working-directory: conformance
+      - name: Start storage for attachments
+        run: |
+          docker run -d --name storage -p 8333:8333 -e AWS_ACCESS_KEY_ID=$S3_ACCESS_KEY_ID \
+            -e AWS_SECRET_ACCESS_KEY=$S3_SECRET_ACCESS_KEY chrislusf/seaweedfs server -dir=/data -s3
+          timeout 60 sh -c "until echo 's3.bucket.create -name $S3_BUCKET' | docker exec -i storage weed shell | grep created; do sleep 1; done"
       - name: Start the app
         run: |
           apps/rails/bin/conformance-server -p 3100 > server.log 2>&1 &

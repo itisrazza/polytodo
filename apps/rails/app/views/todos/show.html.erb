@@ -8,4 +8,5 @@
   <dt>Due</dt><dd><%= @todo.due ? due_label(@todo.due) : "Not set" %></dd>
   <% if @todo.recurrence %><dt>Repeats</dt><dd><%= recurrence_label(@todo.recurrence) %></dd><% end %>
 </dl>
+<%= render "attachments", todo: @todo, editable: false %>
 <p><%= link_to "Back to #{@todo.list.name}", @todo.list %></p>

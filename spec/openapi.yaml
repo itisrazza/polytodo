@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   title: Polytodo
   version: "1"
-  description: Tiers 1 to 4 of the JSON API. See api.md for the conventions behind it.
+  description: Tiers 1 to 5 of the JSON API. See api.md for the conventions behind it.
 servers:
   - url: /api/v1
 security:
@@ -461,6 +461,98 @@ paths:
         "403": { $ref: "#/components/responses/Problem" }
         "404": { $ref: "#/components/responses/Problem" }
         "409": { $ref: "#/components/responses/Problem" }
+  /todos/{id}/attachments:
+    parameters:
+      - { $ref: "#/components/parameters/Id" }
+    get:
+      summary: Files attached to a todo, oldest first
+      parameters:
+        - { $ref: "#/components/parameters/Limit" }
+        - { $ref: "#/components/parameters/Cursor" }
+      responses:
+        "200":
+          description: A page of attachments
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [items, next_cursor]
+                properties:
+                  items: { type: array, items: { $ref: "#/components/schemas/Attachment" } }
+                  next_cursor: { type: [string, "null"] }
+        "401": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+    post:
+      summary: Attach a file. Idempotency-Key doesn't apply to uploads.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: { type: string, contentMediaType: application/octet-stream }
+      responses:
+        "201":
+          description: The attachment
+          content:
+            application/json: { schema: { $ref: "#/components/schemas/Attachment" } }
+        "400": { $ref: "#/components/responses/Problem" }
+        "401": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+        "413": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+  /attachments/{id}:
+    parameters:
+      - { $ref: "#/components/parameters/Id" }
+    get:
+      summary: Download a file
+      responses:
+        "200":
+          description: The file, with its own media type
+          headers:
+            Content-Disposition: { required: true, schema: { type: string } }
+            X-Content-Type-Options: { required: true, schema: { const: nosniff } }
+          content:
+            "*/*": {}
+        "401": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+    delete:
+      summary: Delete a file at once. There is no trash for files.
+      responses:
+        "204": { description: Deleted }
+        "401": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+  /search:
+    get:
+      summary: Todos with all of the given words, in every list the user can read
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 500 }
+        - { $ref: "#/components/parameters/Limit" }
+        - { $ref: "#/components/parameters/Cursor" }
+      responses:
+        "200":
+          description: A page of todos
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [items, next_cursor]
+                properties:
+                  items: { type: array, items: { $ref: "#/components/schemas/Todo" } }
+                  next_cursor: { type: [string, "null"] }
+        "401": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
   /trash:
     get:
       summary: Deleted lists and todos, most recently deleted first
@@ -719,6 +811,8 @@ components:
             - todo.completed
             - todo.deleted
             - todo.restored
+            - attachment.added
+            - attachment.removed
             - member.added
             - member.updated
             - member.removed
@@ -730,6 +824,17 @@ components:
         actor_name: { type: string }
         source: { enum: [web, api, caldav, mcp] }
         at: { $ref: "#/components/schemas/Instant" }
+    Attachment:
+      type: object
+      additionalProperties: false
+      required: [id, todo_id, name, media_type, size, created_at]
+      properties:
+        id: { $ref: "#/components/schemas/Id" }
+        todo_id: { $ref: "#/components/schemas/Id" }
+        name: { type: string }
+        media_type: { type: string }
+        size: { type: integer, minimum: 0 }
+        created_at: { $ref: "#/components/schemas/Instant" }
     TrashItem:
       type: object
       additionalProperties: false

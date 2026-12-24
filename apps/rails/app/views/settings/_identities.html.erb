@@ -1,0 +1,7 @@
+<h2>Linked accounts</h2>
+<ul class="cards">
+  <% current_user.identities.order(:created_at, :id).each do |identity| %>
+    <li><span class="grow"><%= Oidc.name %>: <%= identity.email || identity.subject %></span></li>
+  <% end %>
+</ul>
+<p><%= link_to "Link #{Oidc.name}", oidc_path, data: { turbo: false } %></p>

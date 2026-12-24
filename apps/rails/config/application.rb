@@ -5,7 +5,7 @@ require "rails"
 require "active_model/railtie"
 require "active_job/railtie"
 require "active_record/railtie"
-# require "active_storage/engine"
+require "active_storage/engine"
 require "action_controller/railtie"
 require "action_mailer/railtie"
 # require "action_mailbox/engine"
@@ -51,6 +51,13 @@ module Polytodo
       { address: smtp.host, port: smtp.port || 25, user_name: smtp.user && URI.decode_uri_component(smtp.user),
         password: smtp.password && URI.decode_uri_component(smtp.password) }.compact
     end
+
+    # Files are only served by our own controllers, and are never looked into.
+    config.active_storage.service = ENV["S3_BUCKET"].present? ? :s3 : :local
+    config.active_storage.draw_routes = false
+    config.active_storage.track_variants = false
+    config.active_storage.analyzers = []
+    config.active_storage.previewers = []
 
     # Don't generate system test files.
     config.generators.system_tests = nil

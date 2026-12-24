@@ -41,6 +41,8 @@ def check_response(response: httpx.Response):
         assert not response.content, f"{where} should have no body"
         return
     ((media_type, content),) = expected["content"].items()
+    if media_type == "*/*":
+        return
     assert response.headers["content-type"].split(";")[0] == media_type, where
     schema = {**content["schema"], "components": SPEC["components"]}
     errors = [f"{e.json_path}: {e.message}" for e in Draft202012Validator(schema).iter_errors(response.json())]
@@ -79,6 +81,10 @@ class Api:
 
     def restore(self, item, *, status=200):
         return self.post(f"{path_of(item)}/restore", status=status)
+
+    def attach(self, todo, name="notes.txt", data=b"hello", media_type="text/plain", *, status=201):
+        files = {"file": (name, data, media_type)}
+        return self.request("POST", f"{path_of(todo)}/attachments", status=status, files=files)
 
     # Shortcuts returning the parsed item.
 

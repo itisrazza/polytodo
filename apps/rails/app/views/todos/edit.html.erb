@@ -24,4 +24,5 @@
   <%= form.select :recurrence, recurrence_options(@todo), include_blank: "Never" %>
   <%= form.button "Save" %>
 <% end %>
+<%= render "attachments", todo: @todo, editable: true %>
 <p><%= link_to "Back to #{@todo.list.name}", @todo.list %></p>

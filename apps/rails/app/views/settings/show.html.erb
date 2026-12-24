@@ -9,6 +9,8 @@
   <%= form.button "Save" %>
 <% end %>
 
+<%= render "settings/passkeys" %>
+<%= render "settings/identities" if Oidc.configured? %>
 <%= render "settings/credentials", heading: "API tokens", name_label: "Token name", create: "Create token",
       records: current_user.api_tokens, record: @token || ApiToken.new, path: api_tokens_path,
       about: "Tokens let other programs use your to-dos through the API." %>

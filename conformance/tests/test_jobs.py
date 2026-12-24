@@ -5,10 +5,10 @@ from pathlib import Path
 
 import httpx
 import pytest
+from test_caldav import Dav, vtodo
 
 from client import sign_up
 from conftest import eventually, invitation_token
-from test_caldav import Dav, vtodo
 
 VECTORS = json.loads((Path(__file__).parent.parent.parent / "spec/vectors/recommendations.json").read_text())["cases"]
 pytestmark = pytest.mark.clock

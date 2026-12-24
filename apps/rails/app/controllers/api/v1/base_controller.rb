@@ -21,7 +21,7 @@ class Api::V1::BaseController < ActionController::API
   before_action :require_write_access, unless: -> { request.get? || request.head? }
 
   rescue_from Problem, with: :render_problem
-  rescue_from(ActionController::BadRequest) { problem 400, "bad_request" }
+  rescue_from(ActionController::BadRequest, Rack::Multipart::MultipartPartLimitError, EOFError) { problem 400, "bad_request" }
   rescue_from(ActiveRecord::RecordNotFound) { problem 404, "not_found" }
   rescue_from(Todo::UidInUse) { problem 409, "uid_in_use" }
   rescue_from(Forbidden) { problem 403, "forbidden" }

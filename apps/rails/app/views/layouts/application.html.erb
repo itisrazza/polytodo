@@ -17,6 +17,7 @@
       <% if current_user %>
         <nav aria-label="Main">
           <%= link_to "Lists", root_path %>
+          <%= link_to "Search", search_path %>
           <%= link_to "Trash", trash_path %>
           <%= link_to "Settings", settings_path %>
           <%= button_to "Sign out", sign_out_path, method: :delete, class: "quiet" %>

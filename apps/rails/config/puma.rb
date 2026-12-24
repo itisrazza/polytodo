@@ -7,6 +7,9 @@ port ENV.fetch("PORT", 3000)
 # Puma refuses the WebDAV methods by default.
 supported_http_methods Puma::Const::SUPPORTED_HTTP_METHODS + %w[PROPFIND REPORT MKCALENDAR]
 
+# Enough for the largest attachment and what surrounds it.
+http_content_length_limit 30 * 1024 * 1024
+
 # On SIGTERM, finish requests that are running, but don't wait for longer than this.
 force_shutdown_after 25
 

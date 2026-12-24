@@ -1,7 +1,7 @@
 # JSON API
 
 Base path `/api/v1`. [`openapi.yaml`](openapi.yaml) is the authoritative description of
-request and response shapes. It grows tier by tier and currently covers tiers 1 to 4.
+request and response shapes. It grows tier by tier and currently covers tiers 1 to 5.
 Conformance checks every response against it.
 
 ## Resources
@@ -77,7 +77,11 @@ deleted list stands for its todos, which aren't shown separately. It shows only 
 user may restore: lists they own, and todos where they can edit.
 
 Search matches whole words, ignoring case, in titles and descriptions across every list
-the user can read. Ranking is up to the implementation.
+the user can read, and returns todos that have all of them. Punctuation separates words.
+Ranking is up to the implementation.
+
+A file is uploaded as `multipart/form-data` in a field named `file`. One over the limit
+gets `413`, and an eleventh gets `409`.
 
 ## Live updates
 

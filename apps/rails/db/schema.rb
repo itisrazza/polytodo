@@ -10,9 +10,31 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_25_000004) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_25_000006) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "active_storage_attachments", force: :cascade do |t|
+    t.string "name", null: false
+    t.string "record_type", null: false
+    t.uuid "record_id", null: false
+    t.bigint "blob_id", null: false
+    t.datetime "created_at", null: false
+    t.index ["blob_id"], name: "index_active_storage_attachments_on_blob_id"
+    t.index ["record_type", "record_id", "name", "blob_id"], name: "index_active_storage_attachments_uniqueness", unique: true
+  end
+
+  create_table "active_storage_blobs", force: :cascade do |t|
+    t.string "key", null: false
+    t.string "filename", null: false
+    t.string "content_type"
+    t.text "metadata"
+    t.string "service_name", null: false
+    t.bigint "byte_size", null: false
+    t.string "checksum"
+    t.datetime "created_at", null: false
+    t.index ["key"], name: "index_active_storage_blobs_on_key", unique: true
+  end
 
   create_table "activities", id: :uuid, default: nil, force: :cascade do |t|
     t.uuid "list_id", null: false
@@ -49,6 +71,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_000004) do
     t.index ["user_id"], name: "index_app_passwords_on_user_id"
   end
 
+  create_table "attachments", id: :uuid, default: nil, force: :cascade do |t|
+    t.uuid "todo_id", null: false
+    t.datetime "created_at", precision: 3, null: false
+    t.index ["todo_id"], name: "index_attachments_on_todo_id"
+  end
+
   create_table "idempotency_keys", id: :uuid, default: nil, force: :cascade do |t|
     t.uuid "user_id", null: false
     t.string "key", null: false
@@ -59,6 +87,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_000004) do
     t.datetime "created_at", precision: 3, null: false
     t.index ["created_at"], name: "index_idempotency_keys_on_created_at"
     t.index ["user_id", "key"], name: "index_idempotency_keys_on_user_id_and_key", unique: true
+  end
+
+  create_table "identities", id: :uuid, default: nil, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.string "issuer", null: false
+    t.string "subject", null: false
+    t.string "email"
+    t.datetime "created_at", precision: 3, null: false
+    t.index ["issuer", "subject"], name: "index_identities_on_issuer_and_subject", unique: true
+    t.index ["user_id"], name: "index_identities_on_user_id"
   end
 
   create_table "invitations", id: :uuid, default: nil, force: :cascade do |t|
@@ -94,6 +132,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_000004) do
     t.datetime "updated_at", precision: 3, null: false
     t.index ["list_id", "user_id"], name: "index_memberships_on_list_id_and_user_id", unique: true
     t.index ["user_id"], name: "index_memberships_on_user_id"
+  end
+
+  create_table "passkeys", id: :uuid, default: nil, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.string "name", null: false
+    t.string "external_id", null: false
+    t.string "public_key", null: false
+    t.bigint "sign_count", null: false
+    t.datetime "last_used_at", precision: 3
+    t.datetime "created_at", precision: 3, null: false
+    t.datetime "updated_at", precision: 3, null: false
+    t.index ["external_id"], name: "index_passkeys_on_external_id", unique: true
+    t.index ["user_id"], name: "index_passkeys_on_user_id"
   end
 
   create_table "recommendations", id: :uuid, default: nil, force: :cascade do |t|
@@ -301,6 +352,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_000004) do
     t.string "uid", null: false
     t.string "resource_name", null: false
     t.text "ical"
+    t.virtual "words", type: :tsvector, as: "to_tsvector('simple'::regconfig, regexp_replace(lower(((((title)::text || ' '::text) || description) COLLATE \"und-x-icu\")), '[^[:alnum:]]+'::text, ' '::text, 'g'::text))", stored: true
     t.index ["assignee_id"], name: "index_todos_on_assignee_id"
     t.index ["deleted_at"], name: "index_todos_on_deleted_at", where: "(deleted_at IS NOT NULL)"
     t.index ["due_at"], name: "index_todos_on_due_at_for_reminders", where: "((deleted_at IS NULL) AND (assignee_id IS NOT NULL) AND ((status)::text = ANY ((ARRAY['open'::character varying, 'in_progress'::character varying])::text[])))"
@@ -308,6 +360,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_000004) do
     t.index ["list_id", "created_at", "id"], name: "index_todos_on_list_id_and_created_at_and_id"
     t.index ["list_id", "resource_name"], name: "index_todos_on_list_id_and_resource_name", unique: true, where: "(deleted_at IS NULL)"
     t.index ["list_id", "uid"], name: "index_todos_on_list_id_and_uid", unique: true, where: "(deleted_at IS NULL)"
+    t.index ["words"], name: "index_todos_on_words", using: :gin
     t.check_constraint "(due_local IS NULL) = (due_zone IS NULL) AND (due_on IS NULL OR due_local IS NULL)", name: "todos_due_is_date_or_local_time"
   end
 
@@ -321,14 +374,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_000004) do
     t.index ["email"], name: "index_users_on_email", unique: true
   end
 
+  add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "activities", "lists", on_delete: :cascade
   add_foreign_key "activities", "users", column: "actor_id"
   add_foreign_key "api_tokens", "users", on_delete: :cascade
   add_foreign_key "app_passwords", "users", on_delete: :cascade
+  add_foreign_key "attachments", "todos"
   add_foreign_key "idempotency_keys", "users", on_delete: :cascade
+  add_foreign_key "identities", "users", on_delete: :cascade
   add_foreign_key "invitations", "lists", on_delete: :cascade
   add_foreign_key "memberships", "lists", on_delete: :cascade
   add_foreign_key "memberships", "users", on_delete: :cascade
+  add_foreign_key "passkeys", "users", on_delete: :cascade
   add_foreign_key "recommendations", "users", on_delete: :cascade
   add_foreign_key "reminders", "todos", on_delete: :cascade
   add_foreign_key "reminders", "users", on_delete: :cascade

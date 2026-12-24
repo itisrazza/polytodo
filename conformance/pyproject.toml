@@ -6,6 +6,7 @@ dependencies = [
   "aiosmtpd",
   "caldav",
   "icalendar",
+  "pyjwt[crypto]",
   "httpx",
   "jsonschema",
   "playwright",

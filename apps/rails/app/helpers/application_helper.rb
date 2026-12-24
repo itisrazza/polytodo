@@ -40,6 +40,8 @@ module ApplicationHelper
       activity.subject_id == activity.actor_id ? "left" : "removed #{subject || "a member"}"
     when "member.updated" then "changed the role of #{subject || "a member"}"
     when "todo.completed" then "completed an occurrence of “#{subject || "a to-do"}”"
+    when "attachment.added" then "attached a file to “#{subject || "a to-do"}”"
+    when "attachment.removed" then "deleted a file from “#{subject || "a to-do"}”"
     when /\Ainvitation/ then verb == "created" ? "sent an invitation" : "revoked an invitation"
     else
       changed = " (#{activity.fields.map { |field| field.delete_suffix("_id").humanize(capitalize: false) }.to_sentence})" if activity.fields.any?

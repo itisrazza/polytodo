@@ -8,6 +8,13 @@ Rails.application.routes.draw do
   post "sign-up", to: "registrations#create"
   get "sign-in", to: "sessions#new"
   post "sign-in", to: "sessions#create"
+  resource :passkey_session, only: :create, path: "sign-in/passkey" do
+    post :options, on: :collection
+  end
+  get "sign-in/oidc", to: "oidc_sessions#new", as: :oidc
+  get "sign-in/oidc/callback", to: "oidc_sessions#callback", as: :oidc_callback
+  get "sign-in/oidc/link", to: "oidc_sessions#link", as: :oidc_link
+  post "sign-in/oidc/link", to: "oidc_sessions#confirm"
   delete "sign-out", to: "sessions#destroy"
 
   concern(:restorable) { post :restore, on: :member }
@@ -19,17 +26,25 @@ Rails.application.routes.draw do
     resources :activity, only: :index, controller: "activity"
     resource :events, only: :show
   end
-  resources :todos, only: %i[edit update destroy], concerns: :restorable
+  resources :todos, only: %i[edit update destroy], concerns: :restorable do
+    resources :attachments, only: :create
+  end
+  resources :attachments, only: %i[show destroy]
+  resource :search, only: :show
   get "invitations/:token", to: "invitations#show", as: :invitation
   post "invitations/:token", to: "invitations#accept"
   resource :trash, only: :show, controller: "trash"
   resource :settings, only: %i[show update]
+  resources :passkeys, only: %i[create destroy], path: "settings/passkeys" do
+    post :options, on: :collection
+  end
   resources :api_tokens, only: %i[create destroy], path: "settings/tokens"
   resources :app_passwords, only: %i[create destroy], path: "settings/app-passwords"
 
   # A form with errors is shown at the address it was sent to, so refreshing asks for these.
   get "lists", to: redirect("/")
   get "todos/:id", to: redirect("/todos/%{id}/edit")
+  get "todos/:id/attachments", to: redirect("/todos/%{id}/edit")
   get "settings/tokens", to: redirect("/settings")
   get "settings/app-passwords", to: redirect("/settings")
 
@@ -63,7 +78,11 @@ Rails.application.routes.draw do
         resources :activity, only: :index, controller: "activity"
         resource :events, only: :show
       end
-      resources :todos, only: %i[show update destroy], concerns: :restorable
+      resources :todos, only: %i[show update destroy], concerns: :restorable do
+        resources :attachments, only: %i[index create]
+      end
+      resources :attachments, only: %i[show destroy]
+      resource :search, only: :show
       post "invitations/:token/accept", to: "invitations#accept"
       resource :trash, only: :show, controller: "trash"
     end

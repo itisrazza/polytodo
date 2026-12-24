@@ -4,8 +4,9 @@ import time
 
 import httpx
 import pytest
+from playwright.sync_api import expect, sync_playwright
 
-from client import Api, sign_up
+from client import PASSWORD, Api, sign_up
 
 
 @pytest.fixture(scope="session")
@@ -79,3 +80,51 @@ def set_clock(base_url):
 
     yield set_to
     set_to(None)
+
+
+# For the HTML UI. Names come from spec/ui.md.
+
+
+@pytest.fixture(scope="session")
+def browser():
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH"))
+        yield browser
+        browser.close()
+
+
+@pytest.fixture(params=[True, False], ids=["js", "no-js"])
+def page(request, browser, base_url):
+    context = browser.new_context(base_url=base_url, java_script_enabled=request.param)
+    context.set_default_timeout(10_000)
+    page = context.new_page()
+    problems = []
+    page.on("console", lambda message: message.type == "error" and problems.append(message.text))
+    page.on("pageerror", lambda error: problems.append(str(error)))
+    yield page
+    context.close()
+    # Browsers log failed form submissions, which some tests cause on purpose.
+    assert [p for p in problems if "Failed to load resource" not in p] == []
+
+
+@pytest.fixture
+def user(base_url):
+    return sign_up(base_url)
+
+
+def button(page, name):
+    return page.get_by_role("button", name=name, exact=True)
+
+
+def sign_in(page, email, password=PASSWORD):
+    page.get_by_label("Email").fill(email)
+    page.get_by_label("Password").fill(password)
+    button(page, "Sign in").click()
+
+
+@pytest.fixture
+def signed_in(page, user):
+    page.goto("/sign-in")
+    sign_in(page, user.user["email"])
+    expect(page.get_by_role("heading", name="Lists")).to_be_visible()
+    return page

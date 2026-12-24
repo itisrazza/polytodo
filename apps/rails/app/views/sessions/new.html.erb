@@ -8,5 +8,6 @@
     <%= form.password_field :password, required: true, autocomplete: "current-password" %>
     <%= form.button "Sign in" %>
   <% end %>
+  <%= render "alternatives" %>
   <p>New here? <%= link_to "Create an account", sign_up_path %></p>
 </div>
