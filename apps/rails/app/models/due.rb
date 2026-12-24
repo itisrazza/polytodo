@@ -32,6 +32,16 @@ class Due
     end
   end
 
+  # The same time of day on another date.
+  def on(day)
+    return self.class.new(date: day.iso8601) if date
+    self.class.new(local: "#{day.iso8601}T#{local.strftime("%H:%M:%S")}", time_zone:)
+  end
+
+  # The value without its zone, and back again.
+  def to_s = date ? date.iso8601 : local.strftime("%Y-%m-%dT%H:%M:%S")
+  def self.from_s(text, time_zone) = time_zone ? new(local: text, time_zone:) : new(date: text)
+
   # The instant used to sort and filter. A date counts as the end of that day in UTC, so
   # that the order doesn't depend on who is looking.
   def sort_at = date ? (date + 1).in_time_zone("UTC") : instant
@@ -39,7 +49,7 @@ class Due
   def overdue?(user) = date ? date < user.today : instant < Time.current
 
   def as_json(*)
-    date ? { date: date.iso8601 } : { local: local.strftime("%Y-%m-%dT%H:%M:%S"), time_zone: }
+    date ? { date: date.iso8601 } : { local: to_s, time_zone: }
   end
 
   def ==(other) = other.is_a?(Due) && as_json == other.as_json

@@ -8,6 +8,7 @@
     <%= link_to todo.title, edit_todo_path(todo) %>
     <% if todo.status_in_progress? || todo.status_cancelled? %><span class="tag"><%= todo.status.humanize %></span><% end %>
     <% unless todo.priority_none? %><span class="tag <%= todo.priority %>"><%= todo.priority.humanize %></span><% end %>
+    <% if todo.recurrence %><span class="tag"><%= recurrence_label(todo.recurrence) %></span><% end %>
     <% if todo.assignee %><span class="tag"><%= todo.assignee.name %></span><% end %>
     <% if todo.due %>
       <span class="tag <%= "overdue" if todo.overdue_for?(current_user) %>"><%= "Overdue: " if todo.overdue_for?(current_user) %><%= due_label(todo.due) %></span>

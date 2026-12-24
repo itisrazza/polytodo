@@ -1,12 +1,10 @@
 class ApiTokensController < ApplicationController
+  include ShowsSecrets
+
   def create
-    @user = current_user
-    @token = ApiToken.new(user: current_user, **params.expect(api_token: %i[name access]))
-    # Rendered rather than redirected, so the secret is never stored anywhere.
-    @secret = @token.secret if @token.save
-    @token = ApiToken.new if @secret
-    response.headers["Cache-Control"] = "no-store"
-    render "settings/show", status: @secret ? :created : :unprocessable_content
+    token = ApiToken.new(user: current_user, **params.expect(api_token: %i[name access]))
+    @token = token unless token.valid?
+    show_secret token
   end
 
   def destroy

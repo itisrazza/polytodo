@@ -3,6 +3,7 @@ class User < ApplicationRecord
 
   has_many :sessions
   has_many :api_tokens
+  has_many :app_passwords
   has_many :memberships
   has_many :lists, through: :memberships
 

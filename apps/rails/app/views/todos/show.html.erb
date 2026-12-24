@@ -6,5 +6,6 @@
   <dt>Priority</dt><dd><%= @todo.priority.humanize %></dd>
   <dt>Assignee</dt><dd><%= @todo.assignee&.name || "Nobody" %></dd>
   <dt>Due</dt><dd><%= @todo.due ? due_label(@todo.due) : "Not set" %></dd>
+  <% if @todo.recurrence %><dt>Repeats</dt><dd><%= recurrence_label(@todo.recurrence) %></dd><% end %>
 </dl>
 <p><%= link_to "Back to #{@todo.list.name}", @todo.list %></p>

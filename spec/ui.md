@@ -10,12 +10,12 @@ reader.
 | Sign in | `/sign-in` | Fields **Email**, **Password**; button **Sign in** |
 | Lists | `/` | Heading **Lists**; field **List name**; button **Create list**; a link per list |
 | List | linked from Lists | Heading with its name; field **New to-do**; button **Add to-do**; a list item per todo |
-| Todo | linked from its title | Fields **Title**, **Description**, **Status**, **Priority**, **Assignee**, **Due date**, **Due time**, **Due time zone**; button **Save** |
+| Todo | linked from its title | Fields **Title**, **Description**, **Status**, **Priority**, **Assignee**, **Due date**, **Due time**, **Due time zone**, **Repeats**; button **Save** |
 | Members | link **Members** in a list | A list item per member; for the owner, fields **Email** and **Role**, button **Send invitation**, and buttons **Remove …** and **Change role of …** |
 | Activity | link **Activity** in a list | A list item per entry, naming who did it |
 | Invitation | from the email | Button **Accept invitation** |
 | Trash | link **Trash** | A **Restore …** button per item |
-| Settings | link **Settings** | Fields **Name**, **Time zone**; button **Save**; field **Token name**; button **Create token** |
+| Settings | link **Settings** | Fields **Name**, **Time zone**; button **Save**; field **Token name**; button **Create token**; field **App name**; button **Create app password** |
 
 - Every signed-in page has links to Lists, Trash and Settings, and a **Sign out** button.
 - Each todo in a list has buttons named **Complete …** (or **Reopen …** if finished) and
@@ -27,5 +27,5 @@ reader.
 - An open list shows other people's changes within 3 seconds, without losing text being
   typed into **New to-do**.
 - Signed-out visitors are sent to sign in, then back to where they were going.
-- A new token's secret is shown once, in a field.
+- A new token's or app password's secret is shown once, in a field.
 - Pages work without JavaScript, apart from live updates.

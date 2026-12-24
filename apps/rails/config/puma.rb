@@ -4,6 +4,9 @@ threads threads_count, threads_count
 workers ENV.fetch("WEB_CONCURRENCY", 0)
 port ENV.fetch("PORT", 3000)
 
+# Puma refuses the WebDAV methods by default.
+supported_http_methods Puma::Const::SUPPORTED_HTTP_METHODS + %w[PROPFIND REPORT MKCALENDAR]
+
 # On SIGTERM, finish requests that are running, but don't wait for longer than this.
 force_shutdown_after 25
 

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_25_000002) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_25_000003) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -37,6 +37,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_000002) do
     t.datetime "updated_at", precision: 3, null: false
     t.index ["digest"], name: "index_api_tokens_on_digest", unique: true
     t.index ["user_id"], name: "index_api_tokens_on_user_id"
+  end
+
+  create_table "app_passwords", id: :uuid, default: nil, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.string "name", null: false
+    t.string "digest", null: false
+    t.datetime "created_at", precision: 3, null: false
+    t.datetime "updated_at", precision: 3, null: false
+    t.index ["digest"], name: "index_app_passwords_on_digest", unique: true
+    t.index ["user_id"], name: "index_app_passwords_on_user_id"
   end
 
   create_table "idempotency_keys", id: :uuid, default: nil, force: :cascade do |t|
@@ -263,9 +273,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_000002) do
     t.datetime "updated_at", precision: 3, null: false
     t.bigint "change_seq", default: 0, null: false
     t.uuid "assignee_id"
+    t.string "recurrence"
+    t.string "recurrence_anchor"
+    t.string "uid", null: false
+    t.string "resource_name", null: false
+    t.text "ical"
     t.index ["assignee_id"], name: "index_todos_on_assignee_id"
     t.index ["list_id", "change_seq"], name: "index_todos_on_list_id_and_change_seq"
     t.index ["list_id", "created_at", "id"], name: "index_todos_on_list_id_and_created_at_and_id"
+    t.index ["list_id", "resource_name"], name: "index_todos_on_list_id_and_resource_name", unique: true, where: "(deleted_at IS NULL)"
+    t.index ["list_id", "uid"], name: "index_todos_on_list_id_and_uid", unique: true, where: "(deleted_at IS NULL)"
     t.check_constraint "(due_local IS NULL) = (due_zone IS NULL) AND (due_on IS NULL OR due_local IS NULL)", name: "todos_due_is_date_or_local_time"
   end
 
@@ -282,6 +299,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_000002) do
   add_foreign_key "activities", "lists", on_delete: :cascade
   add_foreign_key "activities", "users", column: "actor_id"
   add_foreign_key "api_tokens", "users", on_delete: :cascade
+  add_foreign_key "app_passwords", "users", on_delete: :cascade
   add_foreign_key "idempotency_keys", "users", on_delete: :cascade
   add_foreign_key "invitations", "lists", on_delete: :cascade
   add_foreign_key "memberships", "lists", on_delete: :cascade

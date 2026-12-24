@@ -15,7 +15,7 @@ standards: RFC 4918 (WebDAV), RFC 4791 (CalDAV), RFC 5545 (iCalendar), RFC 6578
 | `/dav/calendars/{user}/{list}/` | Collection; supports `VTODO` only |
 | `/dav/calendars/{user}/{list}/{name}.ics` | One todo |
 
-Clients must follow discovery rather than rely on these paths; so does conformance.
+`{list}` and `{name}` may be anything. Clients must follow discovery rather than rely on these paths; so does conformance.
 
 ## Methods
 
@@ -56,6 +56,12 @@ A client's data must survive a trip through the app:
 So the original iCalendar data has to be stored next to the parsed fields. A missing
 known property clears its field, because `PUT` replaces the whole resource.
 
+- A todo without a `SUMMARY` gets a placeholder title, and text too long for a field is cut
+  short in it. Neither changes the stored data.
+- `DUE` in UTC has the zone `UTC`. Without a zone, it is taken to be in the user's.
+- `TZID` is whatever the client likes. Recognise IANA names, and at least a longer name
+  that ends in one.
+
 ## Writes
 
 - `If-Match` and `If-None-Match: *` are honoured, with `412` on failure. Neither is
@@ -92,8 +98,12 @@ Resources with `RECURRENCE-ID` overrides are kept and returned as sent, and the 
 the app shows only the main component. Rules outside the supported subset are kept too,
 and shown read-only.
 
+Completing a recurring todo in the app changes `DUE`, and `DTSTART` if there is one, and
+takes the occurrences used off `COUNT`.
+
 **Open question:** RFC 5545 requires `DTSTART` alongside `RRULE`, and `DUE` to be later
-than it. Our model has no start. Decide what to emit after testing real clients.
+than it. Our model has no start, so for now recurring todos made in the app get a `DTSTART`
+equal to `DUE`. Conformance doesn't check this. Decide after testing real clients.
 
 ## Clients to check by hand
 

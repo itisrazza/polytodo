@@ -1,7 +1,7 @@
 # JSON API
 
 Base path `/api/v1`. [`openapi.yaml`](openapi.yaml) is the authoritative description of
-request and response shapes. It grows tier by tier and currently covers tiers 1 and 2.
+request and response shapes. It grows tier by tier and currently covers tiers 1 to 3.
 Conformance checks every response against it.
 
 ## Resources
@@ -11,6 +11,7 @@ POST   /users                             create an account
 POST   /sessions                          exchange email and password for a token
 DELETE /sessions/current
 GET    /me                                PATCH too
+GET    /me/app-passwords                  POST too; DELETE at /me/app-passwords/{id}
 GET    /lists                             POST too
 GET    /lists/{id}                        PATCH, DELETE too
 POST   /lists/{id}/restore

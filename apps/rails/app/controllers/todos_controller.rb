@@ -39,13 +39,15 @@ class TodosController < ApplicationController
     todo = current_user.restorable_todo!(params[:id])
     todo.restore!
     redirect_to todo.list, notice: "Restored “#{todo.title}”.", status: :see_other
+  rescue Todo::UidInUse
+    redirect_to trash_path, alert: "A calendar app has since added this to-do again.", status: :see_other
   end
 
   private
 
   # The due fields are only sent by the full form, not by the Complete button.
   def assign_todo
-    @todo.assign_attributes(params.expect(todo: %i[title description status priority assignee_id version]))
+    @todo.assign_attributes(params.expect(todo: %i[title description status priority assignee_id recurrence version]))
     return true unless params[:due]
 
     @due_date, @due_time, @due_zone = params.expect(due: %i[date time zone]).values_at(:date, :time, :zone)

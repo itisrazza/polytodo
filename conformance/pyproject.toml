@@ -4,6 +4,8 @@ version = "0"
 requires-python = ">=3.12"
 dependencies = [
   "aiosmtpd",
+  "caldav",
+  "icalendar",
   "httpx",
   "jsonschema",
   "playwright",

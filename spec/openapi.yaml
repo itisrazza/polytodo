@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   title: Polytodo
   version: "1"
-  description: Tiers 1 and 2 of the JSON API. See api.md for the conventions behind it.
+  description: Tiers 1 to 3 of the JSON API. See api.md for the conventions behind it.
 servers:
   - url: /api/v1
 security:
@@ -33,6 +33,66 @@ paths:
         "401": { $ref: "#/components/responses/Problem" }
         "403": { $ref: "#/components/responses/Problem" }
         "422": { $ref: "#/components/responses/Problem" }
+  /me/app-passwords:
+    get:
+      summary: Passwords for CalDAV clients
+      parameters:
+        - { $ref: "#/components/parameters/Limit" }
+        - { $ref: "#/components/parameters/Cursor" }
+      responses:
+        "200":
+          description: A page of app passwords
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [items, next_cursor]
+                properties:
+                  items: { type: array, items: { $ref: "#/components/schemas/AppPassword" } }
+                  next_cursor: { type: [string, "null"] }
+        "401": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+    post:
+      summary: Create an app password. Idempotency-Key is ignored, since the secret isn't kept.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [name]
+              properties:
+                name: { type: string, minLength: 1, maxLength: 200 }
+      responses:
+        "201":
+          description: The app password. The secret is not shown again.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [id, name, created_at, password]
+                properties:
+                  id: { $ref: "#/components/schemas/Id" }
+                  name: { type: string }
+                  created_at: { $ref: "#/components/schemas/Instant" }
+                  password: { type: string, minLength: 20 }
+        "400": { $ref: "#/components/responses/Problem" }
+        "401": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "422": { $ref: "#/components/responses/Problem" }
+  /me/app-passwords/{id}:
+    parameters:
+      - { $ref: "#/components/parameters/Id" }
+    delete:
+      summary: Revoke an app password
+      responses:
+        "204": { description: Revoked }
+        "401": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
   /sessions:
     post:
       summary: Exchange an email address and password for an API token
@@ -371,6 +431,7 @@ paths:
         "401": { $ref: "#/components/responses/Problem" }
         "403": { $ref: "#/components/responses/Problem" }
         "404": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
   /trash:
     get:
       summary: Deleted lists and todos, most recently deleted first
@@ -564,11 +625,12 @@ components:
         priority: { $ref: "#/components/schemas/Priority" }
         due: { $ref: "#/components/schemas/Due" }
         assignee_id: { type: [string, "null"] }
+        recurrence: { type: [string, "null"], description: "An RRULE value, as described in domain.md" }
     Todo:
       type: object
       additionalProperties: false
       required:
-        [id, list_id, title, description, status, priority, due, assignee_id, completed_at, version, created_at, updated_at]
+        [id, list_id, title, description, status, priority, due, assignee_id, recurrence, completed_at, version, created_at, updated_at]
       properties:
         id: { $ref: "#/components/schemas/Id" }
         list_id: { $ref: "#/components/schemas/Id" }
@@ -579,11 +641,20 @@ components:
         due: { $ref: "#/components/schemas/Due" }
         assignee_id:
           oneOf: [{ $ref: "#/components/schemas/Id" }, { type: "null" }]
+        recurrence: { type: [string, "null"] }
         completed_at:
           oneOf: [{ $ref: "#/components/schemas/Instant" }, { type: "null" }]
         version: { type: integer }
         created_at: { $ref: "#/components/schemas/Instant" }
         updated_at: { $ref: "#/components/schemas/Instant" }
+    AppPassword:
+      type: object
+      additionalProperties: false
+      required: [id, name, created_at]
+      properties:
+        id: { $ref: "#/components/schemas/Id" }
+        name: { type: string }
+        created_at: { $ref: "#/components/schemas/Instant" }
     Member:
       type: object
       additionalProperties: false
@@ -616,6 +687,7 @@ components:
             - list.restored
             - todo.created
             - todo.updated
+            - todo.completed
             - todo.deleted
             - todo.restored
             - member.added

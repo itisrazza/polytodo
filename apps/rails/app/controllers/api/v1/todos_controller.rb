@@ -36,7 +36,7 @@ class Api::V1::TodosController < Api::V1::BaseController
 
   def field_types
     { title: :string, description: :clearable_string, status: :string, priority: :string, due: :due,
-      assignee_id: :id }
+      assignee_id: :id, recurrence: :nullable_string }
   end
 
   def render_todo(todo, **) = render_versioned(todo, todo_json(todo), **)

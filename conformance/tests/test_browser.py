@@ -157,6 +157,36 @@ def test_creating_an_api_token(signed_in, base_url):
     assert token not in page.content()
 
 
+def test_creating_an_app_password(signed_in, base_url, user):
+    page = signed_in
+    page.goto(f"{base_url}/settings")
+    page.get_by_label("App name").fill("Phone")
+    button(page, "Create app password").click()
+    password = page.get_by_role("status").get_by_role("textbox").input_value()
+    root = httpx.request("PROPFIND", f"{base_url}/dav/", auth=(user.user["email"], password), headers={"Depth": "0"})
+    assert root.status_code == 207
+    page.goto(f"{base_url}/settings")
+    assert password not in page.content()
+
+
+def test_repeating_todo(signed_in, user):
+    page = signed_in
+    todo = user.todo(user.list("Home"), "Water plants", due={"date": "2050-01-01"})
+    page.reload()
+    page.get_by_role("link", name="Home", exact=True).click()
+    page.get_by_role("link", name="Water plants", exact=True).click()
+    page.get_by_label("Repeats").select_option(label="Every week")
+    button(page, "Save").click()
+    expect(page.get_by_text("Every week")).to_be_visible()
+    todo = user.get(f"/todos/{todo['id']}").json()
+    assert (todo["recurrence"], todo["due"]) == ("FREQ=WEEKLY", {"date": "2050-01-01"})
+    user.patch(todo, {"recurrence": "FREQ=MONTHLY;BYDAY=-1FR"})
+    page.get_by_role("link", name="Water plants", exact=True).click()
+    button(page, "Save").click()  # leaves a rule the form can't express alone
+    expect(page.get_by_text("Custom")).to_be_visible()
+    assert user.get(f"/todos/{todo['id']}").json()["recurrence"] == "FREQ=MONTHLY;BYDAY=-1FR"
+
+
 def test_forms_are_protected_from_other_sites(base_url, user):
     with httpx.Client(base_url=base_url, follow_redirects=False) as browser:
         credentials = {"email": user.user["email"], "password": PASSWORD}
@@ -201,7 +231,7 @@ def test_accepting_an_invitation(page, user, base_url, mail_to):
 
 
 def test_inviting_and_activity(signed_in, user, mail_to):
-    page, home, guest = signed_in, user.list("Home"), unique_email()
+    page, _home, guest = signed_in, user.list("Home"), unique_email()
     page.reload()
     page.get_by_role("link", name="Home", exact=True).click()
     page.get_by_role("link", name="Members", exact=True).click()

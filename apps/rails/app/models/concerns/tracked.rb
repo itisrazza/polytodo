@@ -5,7 +5,8 @@ module Tracked
 
   # Columns that aren't fields in their own right, and what to call those that are.
   FIELD_NAMES = { "due_on" => "due", "due_local" => "due", "due_zone" => "due" }.freeze
-  UNLOGGED = %w[id list_id version change_seq purged_through due_at completed_at deleted_at created_at updated_at].freeze
+  UNLOGGED = %w[id list_id version change_seq purged_through due_at completed_at deleted_at created_at updated_at
+                recurrence_anchor uid resource_name ical].freeze
 
   included do
     before_save :number_change, if: :has_changes_to_save?

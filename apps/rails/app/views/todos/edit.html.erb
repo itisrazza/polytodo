@@ -20,6 +20,8 @@
   <%= time_field_tag "due[time]", @due_time, id: "due_time" %>
   <%= label_tag "due_zone", "Due time zone" %>
   <%= select_tag "due[zone]", options_for_select(time_zones | [ @due_zone ], @due_zone), id: "due_zone" %>
+  <%= form.label :recurrence, "Repeats" %>
+  <%= form.select :recurrence, recurrence_options(@todo), include_blank: "Never" %>
   <%= form.button "Save" %>
 <% end %>
 <p><%= link_to "Back to #{@todo.list.name}", @todo.list %></p>

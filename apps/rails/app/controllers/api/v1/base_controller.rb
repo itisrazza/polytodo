@@ -23,6 +23,7 @@ class Api::V1::BaseController < ActionController::API
   rescue_from Problem, with: :render_problem
   rescue_from(ActionController::BadRequest) { problem 400, "bad_request" }
   rescue_from(ActiveRecord::RecordNotFound) { problem 404, "not_found" }
+  rescue_from(Todo::UidInUse) { problem 409, "uid_in_use" }
   rescue_from(Forbidden) { problem 403, "forbidden" }
   rescue_from(ActiveRecord::StaleObjectError) { problem 412, "version_mismatch" }
   rescue_from(ActiveRecord::RecordInvalid) do |error|
@@ -77,6 +78,7 @@ class Api::V1::BaseController < ActionController::API
     when :string
       raise ArgumentError unless value.is_a?(String) && value.valid_encoding? && value.exclude?("\0")
       value
+    when :nullable_string then value && read_field(value, :string)
     when :id
       # Null stays null; anything else that can't be an ID is refused here.
       value && read_field(value, :string).tap { |id| raise ArgumentError unless id.match?(UUID) }
@@ -180,7 +182,7 @@ class Api::V1::BaseController < ActionController::API
 
   def todo_json(todo)
     { id: todo.id, list_id: todo.list_id, title: todo.title, description: todo.description,
-      status: todo.status, priority: todo.priority, due: todo.due, assignee_id: todo.assignee_id,
+      status: todo.status, priority: todo.priority, due: todo.due, recurrence: todo.recurrence, assignee_id: todo.assignee_id,
       completed_at: timestamp(todo.completed_at), version: todo.version,
       created_at: timestamp(todo.created_at), updated_at: timestamp(todo.updated_at) }
   end

@@ -54,10 +54,14 @@ Instants are UTC with millisecond precision.
 A rule is an iCalendar `RRULE` limited to `FREQ` (`DAILY`, `WEEKLY`, `MONTHLY`,
 `YEARLY`), `INTERVAL`, `BYDAY`, `BYMONTHDAY`, `COUNT` and `UNTIL`. It requires `due`.
 
-- Occurrences are computed from an anchor: the value of `due` when the rule was set.
+- Occurrences are computed from an anchor: the value of `due` when it or the rule was last
+  set by hand. The anchor is itself an occurrence only if it matches the rule.
+- Weeks start on Monday. `COUNT` and `INTERVAL` go up to 9999. `UNTIL` is a date if `due` is
+  one, and otherwise an instant ending in `Z`. `COUNT` and `UNTIL` can't be combined.
+- A rule outside these limits is `invalid`, as is a rule on a todo without `due`.
 - Marking a recurring todo `done` through the UI or JSON API logs a completion and moves
-  `due` to the first occurrence after both the current `due` and now. `status` returns
-  to `open`.
+  `due` to the first occurrence that is after the current `due` and not yet overdue for
+  the person completing it. `status` returns to `open`.
 - Skipped occurrences count towards `COUNT`.
 - If no occurrence remains, the todo stays `done`.
 

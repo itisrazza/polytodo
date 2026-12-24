@@ -9,7 +9,7 @@
     },
     {
       "warning_type": "SQL Injection",
-      "fingerprint": "80b25fad653342414400ec40552500e8ad13bdef6e55567c2ccf2fe1fbc49722",
+      "fingerprint": "042954a46c9a8be006c6bc416c16ebcb71896bf4b2831a0b621215166aa4e2c7",
       "file": "lib/test_mode.rb",
       "message": "Possible SQL injection",
       "note": "Only loaded in test mode, and the table names come from the database and are quoted."

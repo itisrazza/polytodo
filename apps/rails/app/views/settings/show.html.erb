@@ -9,27 +9,9 @@
   <%= form.button "Save" %>
 <% end %>
 
-<h2>API tokens</h2>
-<p>Tokens let other programs use your to-dos through the API.</p>
-<% if @secret %>
-  <div class="flash" role="status">
-    <%= label_tag "new_token", "Your new token. Copy it now: it won't be shown again." %>
-    <%= text_field_tag "new_token", @secret, readonly: true %>
-  </div>
-<% end %>
-<%= render "shared/errors", record: @token %>
-<%= form_with model: @token, url: api_tokens_path, class: "inline" do |form| %>
-  <%= form.label :name, "Token name" %>
-  <%= form.text_field :name, required: true, maxlength: 200 %>
-  <%= form.label :access %>
-  <%= form.select :access, [ [ "Read only", "read" ], [ "Read and write", "write" ] ] %>
-  <%= form.button "Create token" %>
-<% end %>
-<ul class="cards">
-  <% current_user.api_tokens.order(:created_at, :id).each do |token| %>
-    <li>
-      <span class="grow"><%= token.name %> <span class="tag"><%= token.access_read? ? "Read only" : "Read and write" %></span></span>
-      <%= button_to "Revoke", api_token_path(token), method: :delete, class: "quiet", "aria-label": "Revoke #{token.name}" %>
-    </li>
-  <% end %>
-</ul>
+<%= render "settings/credentials", heading: "API tokens", name_label: "Token name", create: "Create token",
+      records: current_user.api_tokens, record: @token || ApiToken.new, path: api_tokens_path,
+      about: "Tokens let other programs use your to-dos through the API." %>
+<%= render "settings/credentials", heading: "App passwords", name_label: "App name", create: "Create app password",
+      records: current_user.app_passwords, record: @app_password || AppPassword.new, path: app_passwords_path,
+      about: "App passwords let calendar and to-do apps sync with CalDAV. Use #{Rails.configuration.x.app_url}/dav/ as the server address, and your email address as the user name." %>
