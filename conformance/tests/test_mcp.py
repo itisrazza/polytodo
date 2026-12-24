@@ -89,8 +89,8 @@ def test_todo_from_start_to_finish(any_agent, api, home):
     assert todo == api.get(f"/todos/{todo['id']}").json()
     assert (todo["title"], todo["priority"], todo["due"]) == ("Call Sam", "high", due)
 
-    changed = any_agent.call("update_todo", todo_id=todo["id"], version=todo["version"], status="in_progress", due=None)
-    assert (changed["status"], changed["due"], changed["title"]) == ("in_progress", None, "Call Sam")
+    changed = any_agent.call("update_todo", todo_id=todo["id"], version=todo["version"], status="in_progress", due=None, estimate_minutes=5)
+    assert (changed["status"], changed["due"], changed["title"], changed["estimate_minutes"]) == ("in_progress", None, "Call Sam", 5)
     assert any_agent.call("get_todo", todo_id=todo["id"]) == changed
 
     any_agent.call("delete_todo", todo_id=todo["id"], version=changed["version"])

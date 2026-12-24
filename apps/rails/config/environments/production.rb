@@ -37,7 +37,7 @@ Rails.application.configure do
   config.logger = Logger.new(STDOUT).tap { |logger| logger.formatter = Telemetry::JsonFormatter.new }
   config.middleware.delete Rails::Rack::Logger
   config.after_initialize do
-    %i[action_controller action_view active_job action_mailer].each do |part|
+    %i[action_controller action_view active_job action_mailer active_storage].each do |part|
       require "#{part}/log_subscriber"
       "#{part}/log_subscriber".camelize.constantize.detach_from(part)
     end

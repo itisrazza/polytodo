@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_25_000007) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_25_000008) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -361,6 +361,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_000007) do
     t.string "resource_name", null: false
     t.text "ical"
     t.virtual "words", type: :tsvector, as: "to_tsvector('simple'::regconfig, regexp_replace(lower(((((title)::text || ' '::text) || description) COLLATE \"und-x-icu\")), '[^[:alnum:]]+'::text, ' '::text, 'g'::text))", stored: true
+    t.integer "estimate_minutes", default: 0, null: false
     t.index ["assignee_id"], name: "index_todos_on_assignee_id"
     t.index ["deleted_at"], name: "index_todos_on_deleted_at", where: "(deleted_at IS NOT NULL)"
     t.index ["due_at"], name: "index_todos_on_due_at_for_reminders", where: "((deleted_at IS NULL) AND (assignee_id IS NOT NULL) AND ((status)::text = ANY ((ARRAY['open'::character varying, 'in_progress'::character varying])::text[])))"

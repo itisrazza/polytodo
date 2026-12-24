@@ -11,7 +11,7 @@ reader.
 | Lists | `/` | Heading **Lists**; field **List name**; button **Create list**; a link per list; if there are recommendations, heading **Today** and a link to each |
 | List | linked from Lists | Heading with its name; field **New to-do**; button **Add to-do**; a list item per todo |
 | Quick add | from a list, if the user has turned AI on | On the list, field **Describe a to-do** and button **Draft**. They lead to a form with the fields of Todo and a button **Add to-do** |
-| Todo | linked from its title | Fields **Title**, **Description**, **Status**, **Priority**, **Assignee**, **Due date**, **Due time**, **Due time zone**, **Repeats**; button **Save**; field **File**; button **Attach**; per attachment, a link to download it and a button **Delete …** |
+| Todo | linked from its title | Fields **Title**, **Description**, **Status**, **Priority**, **Assignee**, **Due date**, **Due time**, **Due time zone**, **Repeats**, **Estimate in minutes**; button **Save**; field **File**; button **Attach**; per attachment, a link to download it and a button **Delete …** |
 | Search | link **Search** | Field **Words to find**; button **Search**; a link per todo found |
 | Members | link **Members** in a list | A list item per member; for the owner, fields **Email** and **Role**, button **Send invitation**, and buttons **Remove …** and **Change role of …** |
 | Activity | link **Activity** in a list | A list item per entry, naming who did it |

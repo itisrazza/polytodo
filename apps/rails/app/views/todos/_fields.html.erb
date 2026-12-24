@@ -16,3 +16,5 @@
 <%= select_tag "due[zone]", options_for_select(time_zones | [ @due_zone ], @due_zone), id: "due_zone" %>
 <%= form.label :recurrence, "Repeats" %>
 <%= form.select :recurrence, recurrence_options(todo), include_blank: "Never" %>
+<%= form.label :estimate_minutes, "Estimate in minutes" %>
+<%= form.number_field :estimate_minutes, min: 0, max: 100_000, required: true %>

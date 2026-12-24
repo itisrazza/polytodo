@@ -1,19 +1,42 @@
-# Tries the production image locally at http://localhost:3000. The credentials here are
-# only for that, and INSECURE_HTTP turns off the redirect to HTTPS.
+# Tries the production image locally: the app at http://localhost:3000, and the emails it
+# sends at http://localhost:8025. The credentials here are only for that, and INSECURE_HTTP
+# turns off the redirect to HTTPS.
+x-app: &app
+  build: .
+  image: polytodo-rails
+  environment: &environment
+    APP_URL: http://localhost:3000
+    DATABASE_URL: postgres://polytodo:polytodo@db/polytodo
+    SECRET_KEY_BASE: local-use-only-local-use-only-local-use-only
+    INSECURE_HTTP: "1"
+    SMTP_URL: smtp://mail:1025
+    MAIL_FROM: polytodo@localhost
+    S3_BUCKET: polytodo
+    S3_ENDPOINT: http://storage:8333
+    S3_ACCESS_KEY_ID: polytodo
+    S3_SECRET_ACCESS_KEY: polytodo-secret
+    # Optional: set these outside to try AI features or send telemetry somewhere.
+    AI_MODEL: ${AI_MODEL:-}
+    ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+
 services:
   web:
-    build: .
+    <<: *app
     ports: ["3000:3000"]
-    environment:
-      DATABASE_URL: postgres://polytodo:polytodo@db/polytodo
-      SECRET_KEY_BASE: local-use-only-local-use-only-local-use-only
-      INSECURE_HTTP: "1"
     depends_on:
       db: { condition: service_healthy }
+      bucket: { condition: service_completed_successfully }
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://localhost:3000/health/ready"]
       interval: 5s
       start_period: 30s
+  worker:
+    <<: *app
+    command: ["./bin/jobs"]
+    stop_grace_period: 30s
+    depends_on:
+      web: { condition: service_healthy } # which prepares the database
   db:
     image: postgres:16
     environment:
@@ -23,6 +46,24 @@ services:
     healthcheck:
       test: ["CMD", "pg_isready", "-U", "polytodo"]
       interval: 2s
+  mail:
+    image: axllent/mailpit
+    ports: ["8025:8025"]
+  storage:
+    image: chrislusf/seaweedfs
+    command: ["server", "-dir=/data", "-s3", "-ip=storage", "-ip.bind=0.0.0.0"]
+    environment:
+      AWS_ACCESS_KEY_ID: polytodo
+      AWS_SECRET_ACCESS_KEY: polytodo-secret
+    volumes: ["storage:/data"]
+  bucket:
+    image: chrislusf/seaweedfs
+    entrypoint: ["sh", "-c"]
+    command:
+      - |
+        until echo "s3.bucket.create -name polytodo" | weed shell -master=storage:9333 2>&1 | grep -E "created|exist"; do sleep 1; done
+    depends_on: [storage]
 
 volumes:
   db:
+  storage:

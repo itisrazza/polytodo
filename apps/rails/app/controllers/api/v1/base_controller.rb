@@ -83,6 +83,7 @@ class Api::V1::BaseController < ActionController::API
       # Null stays null; anything else that can't be an ID is refused here.
       value && read_field(value, :string).tap { |id| raise ArgumentError unless id.match?(UUID) }
     when :clearable_string then value.nil? ? "" : read_field(value, :string)
+    when :integer then value.is_a?(Integer) ? value : raise(ArgumentError)
     when :due then value && Due.from_json(value)
     end
   end
@@ -183,6 +184,7 @@ class Api::V1::BaseController < ActionController::API
   def todo_json(todo)
     { id: todo.id, list_id: todo.list_id, title: todo.title, description: todo.description,
       status: todo.status, priority: todo.priority, due: todo.due, recurrence: todo.recurrence, assignee_id: todo.assignee_id,
+      estimate_minutes: todo.estimate_minutes,
       completed_at: timestamp(todo.completed_at), version: todo.version,
       created_at: timestamp(todo.created_at), updated_at: timestamp(todo.updated_at) }
   end

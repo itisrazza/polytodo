@@ -95,7 +95,8 @@ module McpTools
     priority: PRIORITY,
     due: DUE,
     recurrence: { type: %w[string null], description: "An iCalendar RRULE, such as FREQ=WEEKLY;BYDAY=MO. Needs a due date." },
-    assignee_id: { type: %w[string null], format: "uuid", description: "The user_id of a member of the list" }
+    assignee_id: { type: %w[string null], format: "uuid", description: "The user_id of a member of the list" },
+    estimate_minutes: { type: "integer", minimum: 0, maximum: 100_000, description: "How long it should take, or 0 if that isn't known" }
   }.freeze
 
   TODO = object({ id: ID, list_id: ID, **FIELDS, description: { type: "string" }, completed_at: { type: %w[string null], format: "date-time" },

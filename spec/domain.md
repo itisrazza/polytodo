@@ -37,6 +37,7 @@ Instants are UTC with millisecond precision.
 | `due` | Null, a date, or a local date-time with an IANA zone |
 | `assignee_id` | Null or a current member of the list, in any role |
 | `recurrence` | Null or a rule, see below |
+| `estimate_minutes` | 0–100,000, where 0 means unknown. Added to live data, see [persistence](persistence.md#migrations). Not part of CalDAV |
 | `completed_at` | Set on entering `done`, cleared on leaving it |
 | `version` | Changes on every write; used for optimistic locking |
 | `created_at`, `updated_at`, `deleted_at` | |

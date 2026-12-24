@@ -164,10 +164,11 @@ def test_repeating_todo(signed_in, user):
     page.get_by_role("link", name="Home", exact=True).click()
     page.get_by_role("link", name="Water plants", exact=True).click()
     page.get_by_label("Repeats").select_option(label="Every week")
+    page.get_by_label("Estimate in minutes").fill("15")
     button(page, "Save").click()
     expect(page.get_by_text("Every week")).to_be_visible()
     todo = user.get(f"/todos/{todo['id']}").json()
-    assert (todo["recurrence"], todo["due"]) == ("FREQ=WEEKLY", {"date": "2050-01-01"})
+    assert (todo["recurrence"], todo["due"], todo["estimate_minutes"]) == ("FREQ=WEEKLY", {"date": "2050-01-01"}, 15)
     user.patch(todo, {"recurrence": "FREQ=MONTHLY;BYDAY=-1FR"})
     page.get_by_role("link", name="Water plants", exact=True).click()
     button(page, "Save").click()  # leaves a rule the form can't express alone

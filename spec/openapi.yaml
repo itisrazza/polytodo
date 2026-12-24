@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   title: Polytodo
   version: "1"
-  description: Tiers 1 to 5 of the JSON API. See api.md for the conventions behind it.
+  description: The JSON API. See api.md for the conventions behind it.
 servers:
   - url: /api/v1
 security:
@@ -747,11 +747,12 @@ components:
         due: { $ref: "#/components/schemas/Due" }
         assignee_id: { type: [string, "null"] }
         recurrence: { type: [string, "null"], description: "An RRULE value, as described in domain.md" }
+        estimate_minutes: { type: integer, minimum: 0, maximum: 100000 }
     Todo:
       type: object
       additionalProperties: false
       required:
-        [id, list_id, title, description, status, priority, due, assignee_id, recurrence, completed_at, version, created_at, updated_at]
+        [id, list_id, title, description, status, priority, due, assignee_id, recurrence, estimate_minutes, completed_at, version, created_at, updated_at]
       properties:
         id: { $ref: "#/components/schemas/Id" }
         list_id: { $ref: "#/components/schemas/Id" }
@@ -763,6 +764,7 @@ components:
         assignee_id:
           oneOf: [{ $ref: "#/components/schemas/Id" }, { type: "null" }]
         recurrence: { type: [string, "null"] }
+        estimate_minutes: { type: integer }
         completed_at:
           oneOf: [{ $ref: "#/components/schemas/Instant" }, { type: "null" }]
         version: { type: integer }

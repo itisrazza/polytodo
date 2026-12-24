@@ -51,7 +51,7 @@ class TodosController < ApplicationController
 
   # The due fields are only sent by the full form, not by the Complete button.
   def assign_todo
-    @todo.assign_attributes(params.expect(todo: %i[title description status priority assignee_id recurrence version]))
+    @todo.assign_attributes(params.expect(todo: %i[title description status priority assignee_id recurrence estimate_minutes version]))
     return true unless params[:due]
 
     @todo.due = due_from_fields

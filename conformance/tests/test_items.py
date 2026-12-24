@@ -44,13 +44,15 @@ def test_todo_defaults(api, home):
     todo = api.todo(home, "Buy milk")
     assert todo["list_id"] == home["id"]
     assert (todo["description"], todo["status"], todo["priority"]) == ("", "open", "none")
-    assert (todo["due"], todo["completed_at"]) == (None, None)
+    assert (todo["due"], todo["completed_at"], todo["estimate_minutes"]) == (None, None, 0)
 
 
 def test_todo_changes(api, home):
     todo = api.todo(home, "Call", description="Before noon", priority="high", due=EVENING)
     assert (todo["priority"], todo["due"]) == ("high", EVENING)
 
+    assert api.patch(todo, {"estimate_minutes": 100_000}).json()["estimate_minutes"] == 100_000
+    todo = api.get(path_of(todo)).json()
     todo = api.patch(todo, {"due": LONG_AGO}).json()
     assert (todo["due"], todo["description"]) == (LONG_AGO, "Before noon")
     todo = api.patch(todo, {"due": None, "description": None, "status": "in_progress"}).json()
@@ -75,6 +77,11 @@ def test_completed_at_follows_status(api, home):
         ({"status": "later"}, {"status": "invalid"}),
         ({"status": None}, {"status": "required"}),
         ({"priority": 3}, {"priority": "invalid"}),
+        ({"estimate_minutes": None}, {"estimate_minutes": "required"}),
+        ({"estimate_minutes": "5"}, {"estimate_minutes": "invalid"}),
+        ({"estimate_minutes": 1.5}, {"estimate_minutes": "invalid"}),
+        ({"estimate_minutes": -1}, {"estimate_minutes": "invalid"}),
+        ({"estimate_minutes": 10**30}, {"estimate_minutes": "invalid"}),
         ({"due": "2026-01-01"}, {"due": "invalid"}),
         ({"due": {}}, {"due": "invalid"}),
         ({"due": {"date": "2026-02-30"}}, {"due": "invalid"}),

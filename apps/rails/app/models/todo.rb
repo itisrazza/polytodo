@@ -18,6 +18,8 @@ class Todo < ApplicationRecord
   validates :title, presence: true, length: { maximum: 500 }
   validates :description, length: { maximum: 20_000 }
 
+  validates :estimate_minutes, numericality: { only_integer: true, in: 0..100_000 }
+
   validate :assignee_is_member, if: :will_save_change_to_assignee_id?
 
   validate :recurrence_is_supported, if: :will_save_change_to_recurrence?

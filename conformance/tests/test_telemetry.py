@@ -39,7 +39,7 @@ def test_a_trace_follows_a_request_into_its_queries_and_jobs(api, home, mail_to)
     mail_to(address)
 
     def ready(found):
-        return any(span["kind"] == CONSUMER for span in found)
+        return {SERVER, CLIENT, CONSUMER} <= {span["kind"] for span in found}
 
     found = spans(trace_id, ready)
     (request,) = [span for span in found if span["kind"] == SERVER]
